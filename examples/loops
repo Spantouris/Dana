@@ -1,0 +1,7 @@
+def hello
+  loop a1:
+    p := 10/2
+    continue
+    z := 30/5
+    break
+  it := 20

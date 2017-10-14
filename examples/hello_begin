@@ -1,0 +1,5 @@
+def hello
+    var hi is int
+begin
+	writeString: "Hello\n"
+end

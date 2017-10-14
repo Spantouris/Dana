@@ -1,0 +1,7 @@
+def only
+  var x is int[10][10]
+  var y is byte[10]
+  var z is int
+  var w is byte
+  var l is byte[20][10][50][10][1213][31231][1231]
+  x[7][8] := x[5+3]+y[5][8][9]

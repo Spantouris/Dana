@@ -1,0 +1,29 @@
+def hello
+  decl heos is int
+  def ha is byte
+    def ilios
+      skip
+    var x is int
+    x := heos()
+  var x y z l is int
+  var p k  is byte
+  if x <> y :
+    #x:= 5 & 4
+    y:= -x + 1
+    z:= -y + l + (213 + 321)
+    k:= 'a' + 'b'
+    if (x>2 and y<30) or (z<>20 and not p='a'):
+      y:= 5
+    elif 5>2:
+      p:= '5'
+    else:
+      x:= heos()
+      p:= ha()
+  #writeString: "hellod"
+  loop:
+    loop a13:
+      loop a14:
+        break: a13
+        break: a14
+    break
+  x := heos()

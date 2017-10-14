@@ -1,0 +1,13 @@
+def hello
+  var x y z is int[80]
+  var k l  is byte[3][4][12]
+  def jojo is int
+    def kok
+      skip
+    var x y z is byte
+    skip
+  def lolo is byte
+    def ppop
+      skip
+    skip
+  x[5] := 5 + 3

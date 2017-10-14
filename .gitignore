@@ -1,0 +1,6 @@
+*.o
+zds
+parser.c
+lexer.c
+parser.h
+lexer.h
