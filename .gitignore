@@ -4,3 +4,4 @@ parser.c
 lexer.c
 parser.h
 lexer.h
+parser.output

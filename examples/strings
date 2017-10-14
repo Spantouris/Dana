@@ -1,0 +1,6 @@
+def test
+	var x is int
+	def hi is int
+		return : 5
+	x := hi()
+	"Haha" := 5

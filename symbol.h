@@ -77,7 +77,7 @@ struct Type_tag {
     } kind;
     Type           refType;              /* ����� ��������            */
     RepInteger     size;                 /* �������, �� ����� ������� */
-    int*           dimensions;
+    RepInteger     dimensions;
     unsigned int   refCount;             /* �������� ��������         */
 };
 

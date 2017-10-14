@@ -66,7 +66,6 @@ typedef struct ast
 
 		struct
 		{
-			char* id;
 			Type t;
 			struct ast *left, *right;
 		}arrayl;
@@ -109,6 +108,11 @@ typedef struct ast
 
 		struct
 		{
+			struct ast *right
+		}ret;
+
+		struct
+		{
 			char* s;
 			Type t;
 			struct ast *fpar;
@@ -125,6 +129,7 @@ ast ast_ftype(ast ty,int ref,Type t,ast r);
 ast ast_funccall(idSt s,ast r);
 ast ast_proccall(idSt s,ast r);
 ast ast_kommaexpr(ast l,ast r);
+ast ast_return(ast r,int line);
 
 ast ast_op(Command op,ast l,ast r,int line);
 

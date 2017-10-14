@@ -595,7 +595,6 @@ void destroyType (Type type)
 {
     switch (type->kind) {
         case TYPE_ARRAY:
-          delete(type->dimensions);
         case TYPE_IARRAY:
         case TYPE_POINTER:
             if (--(type->refCount) == 0) {

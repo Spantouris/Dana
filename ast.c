@@ -74,6 +74,9 @@ static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int
       p->u.proccall.id = s;
       p->u.proccall.block = l;
       break;
+    case RETURN:
+      p->u.ret.right = r;
+      break;
     default:
       p->u.block.left = l;
       p->u.block.right = r;
@@ -131,6 +134,11 @@ ast ast_proccall(idSt s, ast r)
 ast ast_kommaexpr(ast l, ast r)
 {
   return ast_make(KOMMA,NULL,'\0','\0',0,l,r,0);
+}
+
+ast ast_return(ast r,int line)
+{
+  return ast_make(RETURN,NULL,NULL,'\0',0,NULL,r,line);  
 }
 
 ast ast_op(Command op,ast l, ast r,int line)
@@ -259,168 +267,6 @@ ast ast_assign (ast l,ast r,int line)
   return ast_make(ASSI,NULL,'\0','\0',0,l,r,line);
 }
 
-// static char* loopId;
-// static int loopBreak = 0;
-// static int loopContinue= 0;
-
-// int ast_run(ast t)
-// {
-//   if (t==NULL){
-//     return 0;
-//   }
-//
-//   switch (t->k){
-//   case SEQ:
-//   {
-//     ast_run(t->u.block.left);
-//     if(loopBreak || loopContinue)
-//       return 0;
-//     ast_run(t->u.block.right);
-//     return 0;
-//   }
-//   case IF:{
-//     int active = 0;
-//     if (ast_run(t->u.uif.cond)!=0)
-//     {
-//       active = 1;
-//       printf("if: ");
-//       ast_run(t->u.uif.block);
-//     }
-//     else if ( t->u.uif.elseif != NULL)
-//     {
-//       active = ast_run(t->u.uif.elseif);
-//     }
-//
-//     if( t->u.uif.elseb != NULL && !active)
-//     {
-//       printf("else: ");
-//       ast_run(t->u.uif.elseb);
-//     }
-//     return 0;
-//   }
-//   case LOOP:
-//     printf("%s:\n",t->u.loop.id);
-//     while(true)
-//     {
-//       ast_run(t->u.loop.block);
-//       if(loopBreak && (strcmp(t->u.loop.id,loopId)==0 || strcmp(loopId,"") == 0))
-//       {
-//         loopBreak = 0;
-//         break;
-//       }
-//       else if(loopContinue  && (strcmp(t->u.loop.id,loopId)==0 || strcmp(loopId,"") == 0))
-//       {
-//         loopContinue = 0;
-//       }
-//       else if(loopContinue  && strcmp(t->u.loop.id,loopId)!=0)
-//       {
-//         break;
-//       }
-//       else if(loopBreak && strcmp(t->u.loop.id,loopId)!=0)
-//       {
-//         break;
-//       }
-//     }
-//     return 0;
-//   case BREAK:
-//     loopBreak = 1;
-//     loopId = t->u.ubreak.st;
-//     return 0;
-//   case CONTINUE:
-//     loopContinue = 1;
-//     loopId = t->u.ubreak.st;
-//     return 0;
-//   case ELIF:{
-//     int active = 0;
-//
-//     if(ast_run(t->u.elif.cond)!=0)
-//     {
-//       active = 1;
-//       printf("elif: ");
-//       ast_run(t->u.elif.block);
-//     }
-//     else if(t->u.elif.next!=NULL)
-//     {
-//       active = ast_run(t->u.elif.next);
-//     }
-//
-//     return active;
-//   }
-//   case ARRAY:
-//     printf("[%d]",t->u.array.num);
-//     ast_run(t->u.block.right);
-//     return;
-//   case VAR:
-//     ast_run(t->u.block.left);
-//     ast_run(t->u.block.right);
-//     return;
-//   case TYPE:
-//     ast_run(t->u.type.right);
-//     return;
-//   case IDSEQ:
-//     ast_run(t->u.idseq.right);
-//     return;
-//   case PLUS:
-//     printf("%d\n",ast_run(t->u.block.left) + ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) + ast_run(t->u.block.right);
-//   case MINUS:
-//     printf("%d\n",ast_run(t->u.block.left) - ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) - ast_run(t->u.block.right);
-//   case MULT:
-//     printf("%d\n",ast_run(t->u.block.left) * ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) * ast_run(t->u.block.right);
-//   case DIV:
-//     printf("%d\n",ast_run(t->u.block.left) / ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) / ast_run(t->u.block.right);
-//   case MOD:
-//     printf("%d\n",ast_run(t->u.block.left) % ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) % ast_run(t->u.block.right);
-//   case LT:
-//     printf("%d<%d\n",ast_run(t->u.block.left) , ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) < ast_run(t->u.block.right);
-//   case GT:
-//     printf("%d>%d\n",ast_run(t->u.block.left) , ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) > ast_run(t->u.block.right);
-//   case EQ:
-//     printf("%d==%d\n",ast_run(t->u.block.left) , ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) == ast_run(t->u.block.right);
-//   case LE:
-//     printf("%d<=%d\n",ast_run(t->u.block.left) , ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) <= ast_run(t->u.block.right);
-//   case NE:
-//     printf("%d!=%d\n",ast_run(t->u.block.left) , ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) != ast_run(t->u.block.right);
-//   case GE:
-//     printf("%d>=%d\n",ast_run(t->u.block.left) , ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) >= ast_run(t->u.block.right);
-//   case NOT:
-//     return !ast_run(t->u.block.left);
-//   case AND:
-//     return ast_run(t->u.block.left) && ast_run(t->u.block.right);
-//   case OR:
-//     return ast_run(t->u.block.left) || ast_run(t->u.block.right);
-//   case LAND:
-//     printf("%d\n",ast_run(t->u.block.left) & ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) & ast_run(t->u.block.right);;
-//   case LOR:
-//     printf("%d\n",ast_run(t->u.block.left) | ast_run(t->u.block.right));
-//     return ast_run(t->u.block.left) | ast_run(t->u.block.right);
-//   case LNOT:
-//     printf("%d\n",~ast_run(t->u.block.left));
-//     return ~ast_run(t->u.block.left);
-//   case UMIN:
-//     return -ast_run(t->u.block.left);
-//   case NUMBER:
-//     return t->u.number.num;
-//   case CONSTANT:
-//     printf("%c\n",t->u.constant.ch);
-//     return t->u.constant.ch;
-//   case STRING:
-//     printf("%s\n",t->u.string.st);
-//     return t->u.string.st;
-//   }
-// }
-
 SymbolEntry * lookup(char * s) {
   return lookupEntry(s, LOOKUP_ALL_SCOPES, true);
 }
@@ -453,6 +299,8 @@ Type getType(ast t)
       return t->u.identifier.t;
     case FUNCCALL:
       return t->u.funccall.t;
+    case ARRAYL:
+      return t->u.arrayl.t;
     default:
       if(t->u.block.t)
         return t->u.block.t;
@@ -470,13 +318,20 @@ void parameterMismatch(Type typicalPar, ast realPar, char* msg)
   }
 }
 
+void returnMismatch(Type funcReturn, ast retValue, char* msg)
+{
+  Type right = getType(retValue);
+  if (!equalType(funcReturn, right))
+  {
+    error(msg);
+  }
+}
+
 Type checkMismatch(ast l, ast r, int isCond, char* msg )
 {
   Type left,right;
   left = getType(l);
   right = getType(r);
-  //printf("Type: %d\n",left);
-  //printf("Type: %d\n",right);
   if (equalType(left, typeInteger) && equalType(right, typeInteger))
   {
     if (isCond==1) return typeBoolean;
@@ -494,13 +349,27 @@ Type checkMismatch(ast l, ast r, int isCond, char* msg )
   }
 }
 
+Type logicalMismatch(ast l, ast r, char* msg )
+{
+  Type left,right;
+  left = getType(l);
+  right = getType(r);
+  if (equalType(left, typeChar) && equalType(right, typeChar))
+  {
+    return typeBoolean;
+  }
+  else
+  {
+    error(msg);
+    return NULL;
+  }
+}
+
 Type condMismatch(ast l, ast r, char* msg )
 {
   Type left,right;
   left = getType(l);
   right = getType(r);
-  //printf("Type: %d\n",left);
-  //printf("Type: %d\n",right);
   if (equalType(left, typeBoolean) && equalType(right, typeBoolean))
   {
     return typeBoolean;
@@ -512,15 +381,9 @@ Type condMismatch(ast l, ast r, char* msg )
   }
 }
 
-typedef struct Dimensions
-{
-  int dim;
-  struct Dimensions *next;
-}*Dims;
-
 Type tid;
-Dims currentDims = NULL; //Dimensions for arrays
-Dims tempDims = NULL;
+int currentDims = 0; //Dimensions for arrays
+SymbolEntry *currentVariable = NULL;
 
 int ref = 0;
 int arraySize = 0;
@@ -659,27 +522,18 @@ void ast_sem(ast t)
     ast_sem(t->u.block.left);
     arraySize = 0;
     ref = 0;
-    currentDims = NULL;
-    tempDims = NULL;
+    currentDims = 0;
     return;
   case ARRAY:
     if(arraySize != 0)
     {
-      arraySize *= t->u.array.num;  //Allagh
-      Dims newDim = malloc(sizeof(struct Dimensions));
-      newDim->dim = t->u.array.num;
-      newDim->next = NULL;
-      tempDims->next = newDim;
-      tempDims = newDim;
+      arraySize *= t->u.array.num;
     }
     else
     {
-      arraySize += t->u.array.num;  //Allagh
-      currentDims = malloc(sizeof(struct Dimensions));
-      currentDims->dim = t->u.array.num;
-      currentDims->next = NULL;
-      tempDims = currentDims;
+      arraySize += t->u.array.num;
     }
+    currentDims++;
     ast_sem(t->u.array.right);
     return;
   case TYPE:
@@ -693,13 +547,6 @@ void ast_sem(ast t)
       tid = t->u.type.t;
     }
 
-    Dims taas = tid->dimensions;
-    while(taas!=NULL)
-    {
-      printf("%d ",taas->dim);
-      taas = taas->next;
-    }
-    printf("\n");
     return;
   case IDSEQ:
     //printf("%d size\n", arraySize);
@@ -726,7 +573,18 @@ void ast_sem(ast t)
     linecount = t->linenumber;
     SymbolEntry *e = lookup(t->u.identifier.id);
     t->u.identifier.t = e->u.eVariable.type;
-    printf("%s\n",t->u.identifier.id);
+    currentVariable=e;
+    if(e->u.eVariable.type->kind == TYPE_ARRAY)
+    {
+      if(currentDims != e->u.eVariable.type->dimensions)
+      {
+        error("Dimensions mismatch");
+      }
+    }else if(currentDims!=0)
+    {
+        error("Variable is not an array");      
+    }
+    currentDims = 0;
     return;
   }
   case PLUS:
@@ -888,6 +746,32 @@ void ast_sem(ast t)
     ast_sem(t->u.block.right);
     t->u.block.t = condMismatch(t->u.block.left, t->u.block.right,"or mismatch");
     return;
+  case LOR:
+    linecount = t->linenumber;
+    ast_sem(t->u.block.left);
+    ast_sem(t->u.block.right);
+    t->u.block.t = logicalMismatch(t->u.block.left, t->u.block.right,"Lor mismatch");
+    return;
+  case LAND:
+    linecount = t->linenumber;
+    ast_sem(t->u.block.left);
+    ast_sem(t->u.block.right);
+    t->u.block.t = logicalMismatch(t->u.block.left, t->u.block.right,"Land mismatch");
+    return;
+   case LNOT:{
+    linecount = t->linenumber;
+    ast_sem(t->u.block.left);
+    Type left = getType(t->u.block.left);
+    if (equalType(left, typeChar))
+    {
+      t->u.block.t = typeBoolean;
+    }
+    else
+    {
+      error("Logical not(!) mismatch");
+    }
+    return;
+  }
   case NOT:{
     linecount = t->linenumber;
     ast_sem(t->u.block.left);
@@ -907,13 +791,16 @@ void ast_sem(ast t)
   case KOMMA:{
     ast_sem(t->u.block.left);
     linecount = t->u.block.left->linenumber;
-    printf("%d\n", currentParameter->u.eParameter.type);
-    if(currentParameter == lastParameter && t->u.block.right!=NULL)
+    if(currentParameter!=NULL)
     {
-        error("Different number of parameters");
+      printf("%d\n", currentParameter->u.eParameter.type);
+      if(currentParameter == lastParameter && t->u.block.right!=NULL)
+      {
+          error("Different number of parameters");
+      }
+      parameterMismatch(currentParameter->u.eParameter.type, t->u.block.left,"Parameter mismatch");
+      currentParameter = currentParameter->u.eParameter.next;
     }
-    parameterMismatch(currentParameter->u.eParameter.type, t->u.block.left,"Parameter mismatch");
-    currentParameter = currentParameter->u.eParameter.next;
     ast_sem(t->u.block.right);
     return;
   }
@@ -942,8 +829,28 @@ void ast_sem(ast t)
     return;
   }
   case ARRAYL:{
+    currentDims++;
     ast_sem(t->u.arrayl.left);
-    printf("ok\n");
+    ast_sem(t->u.arrayl.right);
+    Type right;
+    right = getType(t->u.arrayl.right);
+    if (!equalType(right, typeInteger))
+    {
+      error("Dimension need to be an integer");
+    }
+    t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+    return;
+  }
+  case STRING:
+  {
+    printf("Hello\n");  //Implement
+    return;
+  }
+  case RETURN:
+  {
+    ast_sem(t->u.ret.right);
+    linecount = t->linenumber;
+    returnMismatch(currentFunctions->e->u.eFunction.resultType,t->u.ret.right,"Return mismatch");
     return;
   }
   }

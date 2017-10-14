@@ -1,0 +1,19 @@
+Semantic(ast_sem):
+  -Typechecking σε func call και proc call	--Done
+  -Array dimensions 						--Done
+  -Array σαν l-value (kai getType) 			--Done
+  -Array expression x[5+2]					--Done
+  -Return of functions						--Done
+  -Logical and/or/not						--Done
+
+  -"Haha" := 5
+  -False and true as typeboolean in calls
+  -Και ότι άλλο βρούμε
+
+WriteString kok
+ReadString kok
+Extend and Shrink
+Strlen kok
+
+LLVM:
+ALL

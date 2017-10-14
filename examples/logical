@@ -1,6 +1,8 @@
 def hello
   var x y z is int[80]
   var k l  is byte[3][4][12]
+  var m is int
+  var n is byte
   def jojo is int
     def kok
       skip
@@ -11,3 +13,5 @@ def hello
       skip
     skip
   x[5] := 5 + 3
+  if n | n:
+    skip

@@ -182,7 +182,7 @@ stmt:
 	| l-value T_assign expr			{$$ = ast_assign($1, $3,$2);}
 	| proc-call								{$$=$1;}
 	| "exit"									{$$ = ast_exit();}
-	| "return" ':' expr
+	| "return" ':' expr				{$$ = ast_return($3,$1);}
 	| "if" cond ':' block elseif elseblock {$$ = ast_if($2,$4,$5,$6,$1);}
 	| "loop" ':' block				{ $$ = ast_loop(NULL,$3,$1); }
 	| "loop" T_id ':' block		{ $$ = ast_loop($2,$4,$1); }
