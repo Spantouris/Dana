@@ -7,7 +7,7 @@
 
 static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int line) {
   ast p;
-  if ((p = malloc(sizeof(struct ast))) == NULL)
+  if ((p = malloc(sizeof(struct ast_node))) == NULL)
     exit(1);
 
   switch (k) {
@@ -90,7 +90,7 @@ static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int
 ast ast_fdef(ast header,ast local,ast block)
 {
   ast p;
-  if ((p = malloc(sizeof(struct ast))) == NULL)
+  if ((p = malloc(sizeof(struct ast_node))) == NULL)
     exit(1);
 
   p->k = DEF;
@@ -138,7 +138,7 @@ ast ast_kommaexpr(ast l, ast r)
 
 ast ast_return(ast r,int line)
 {
-  return ast_make(RETURN,NULL,NULL,'\0',0,NULL,r,line);  
+  return ast_make(RETURN,NULL,NULL,'\0',0,NULL,r,line);
 }
 
 ast ast_op(Command op,ast l, ast r,int line)
@@ -237,7 +237,7 @@ ast ast_loop(idSt s, ast block,int line)
 ast ast_elif(ast cond,ast block,ast next,int line)
 {
   ast p;
-  if ((p = malloc(sizeof(struct ast))) == NULL)
+  if ((p = malloc(sizeof(struct ast_node))) == NULL)
     exit(1);
 
   p->k = ELIF;
@@ -250,7 +250,7 @@ ast ast_elif(ast cond,ast block,ast next,int line)
 
 ast ast_if (ast cond, ast block, ast elseif, ast elseb,int line) {
   ast p;
-  if ((p = malloc(sizeof(struct ast))) == NULL)
+  if ((p = malloc(sizeof(struct ast_node))) == NULL)
     exit(1);
 
   p->k = IF;
@@ -582,7 +582,7 @@ void ast_sem(ast t)
       }
     }else if(currentDims!=0)
     {
-        error("Variable is not an array");      
+        error("Variable is not an array");
     }
     currentDims = 0;
     return;

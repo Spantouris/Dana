@@ -17,7 +17,7 @@ typedef struct id_val
 	int ln;
 } *idSt;
 
-typedef struct ast
+typedef struct ast_node
 {
 	Command k;
 	int linenumber;
@@ -31,13 +31,13 @@ typedef struct ast
 		struct
 		{
 			int num;
-			struct ast *right;
+			struct ast_node *right;
 		}array;
 
 		struct
 		{
 			Type t;
-			struct ast *right;
+			struct ast_node *right;
 		}type;
 
 		struct
@@ -55,7 +55,7 @@ typedef struct ast
 		{
 			char* id;
 			Type t;
-			struct ast *right;
+			struct ast_node *right;
 		}idseq,decl;
 
 		struct
@@ -67,55 +67,55 @@ typedef struct ast
 		struct
 		{
 			Type t;
-			struct ast *left, *right;
+			struct ast_node *left, *right;
 		}arrayl;
 
 		struct
 		{
 			Type t;
-			struct ast *left, *right;
+			struct ast_node *left, *right;
 		}block;
 
 		struct
 		{
 			Type t;
 			int ref;
-			struct ast *ty,*right;
+			struct ast_node *ty,*right;
 		}ftype;
 
 		struct
 		{
-			struct ast *cond,*block,*elseif,*elseb;
+			struct ast_node *cond,*block,*elseif,*elseb;
 		}uif;
 
 		struct
 		{
 			char* id;
-			struct ast* block;
+			struct ast_node* block;
 		}loop,proccall;
 
 		struct
 		{
-			struct ast *cond,*block,*next;
+			struct ast_node *cond,*block,*next;
 		}elif;
 
 		struct
 		{
 			char* s;
 			Type t;
-			struct ast *header,*local,*block;
+			struct ast_node *header,*local,*block;
 		}def;
 
 		struct
 		{
-			struct ast *right
+			struct ast_node *right;
 		}ret;
 
 		struct
 		{
 			char* s;
 			Type t;
-			struct ast *fpar;
+			struct ast_node *fpar;
 		}header,funccall;
 
 	}u;
