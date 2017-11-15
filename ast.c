@@ -5,6 +5,8 @@
 #include "symbol.h"
 #include "error.h"
 
+#include <llvm-c/Core.h>
+
 static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int line) {
   ast p;
   if ((p = malloc(sizeof(struct ast_node))) == NULL)
