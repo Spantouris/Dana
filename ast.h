@@ -155,5 +155,6 @@ ast ast_exit();
 
 int ast_run(ast t);
 void ast_sem(ast t);
+void ast_llvm(ast t);
 
 #endif

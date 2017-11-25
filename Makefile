@@ -1,8 +1,9 @@
 .PHONY: clean distclean default
 
+export PATH := /usr/lib/llvm-3.8/bin:$(PATH)
+
 CFLAGS=-Wall `llvm-config --cflags`
-CXXFLAGS =-Wall -g -std=c++11 `llvm-config --cxxflags`
-LDFLAGS=`llvm-config --ldflags --system-libs --libs all`
+LDFLAGS=-v `llvm-config --cxxflags --ldflags --system-libs --libs all`
 
 default: zds
 
@@ -18,7 +19,7 @@ parser.h parser.c: parser.y
 	$(CC) $(CFLAGS) -c $<
 
 zds: lexer.o parser.o stack.o ast.o error.o general.o symbol.o
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o zds $^  -lfl
+	$(CXX) $^ $(LDFLAGS) -o zds -lfl
 
 clean:
 	$(RM) lexer.c parser.c parser.h parser.output *.o

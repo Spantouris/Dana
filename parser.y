@@ -301,6 +301,7 @@ int main(int argc, char *argv[])
 	printf("Parsing was successful.\n");
 	initSymbolTable(997);
 	ast_sem(t);
+	ast_llvm(t);
 	//ast_run(t);
 	destroySymbolTable();
 	return 0;

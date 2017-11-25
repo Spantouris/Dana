@@ -6,6 +6,11 @@
 #include "error.h"
 
 #include <llvm-c/Core.h>
+#include <llvm-c/ExecutionEngine.h>
+#include <llvm-c/Target.h>
+#include <llvm-c/Analysis.h>
+#include <llvm-c/BitWriter.h>
+
 
 static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int line) {
   ast p;
@@ -856,4 +861,9 @@ void ast_sem(ast t)
     return;
   }
   }
+}
+
+void ast_llvm (ast t)
+{
+  LLVMModuleRef mod = LLVMModuleCreateWithName("zds");
 }
