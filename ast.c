@@ -316,7 +316,7 @@ Type getType(ast t)
   }
 }
 
-void parameterMismatch(Type typicalPar, ast realPar, char* msg)
+void parameterMismatch(Type typicalPar, ast realPar, const char* msg)
 {
   Type right = getType(realPar);
   if (!equalType(typicalPar, right))
@@ -325,7 +325,7 @@ void parameterMismatch(Type typicalPar, ast realPar, char* msg)
   }
 }
 
-void returnMismatch(Type funcReturn, ast retValue, char* msg)
+void returnMismatch(Type funcReturn, ast retValue, const char* msg)
 {
   Type right = getType(retValue);
   if (!equalType(funcReturn, right))
@@ -334,7 +334,7 @@ void returnMismatch(Type funcReturn, ast retValue, char* msg)
   }
 }
 
-Type checkMismatch(ast l, ast r, int isCond, char* msg )
+Type checkMismatch(ast l, ast r, int isCond, const char* msg )
 {
   Type left,right;
   left = getType(l);
@@ -356,7 +356,7 @@ Type checkMismatch(ast l, ast r, int isCond, char* msg )
   }
 }
 
-Type logicalMismatch(ast l, ast r, char* msg )
+Type logicalMismatch(ast l, ast r, const char* msg )
 {
   Type left,right;
   left = getType(l);
@@ -372,7 +372,7 @@ Type logicalMismatch(ast l, ast r, char* msg )
   }
 }
 
-Type condMismatch(ast l, ast r, char* msg )
+Type condMismatch(ast l, ast r, const char* msg )
 {
   Type left,right;
   left = getType(l);
@@ -863,7 +863,108 @@ void ast_sem(ast t)
   }
 }
 
+LLVMValueRef ast_compile(ast t)
+{
+  if (t==NULL){
+    return;
+  }
+  switch (t->k){
+  case SEQ:
+  {
+    ast_compile(t->u.block.left);
+    ast_compile(t->u.block.right);
+    return;
+  }
+  case HEADER:
+
+  case DEF:
+
+  case DECL:
+
+  case FPAR:
+
+  case FTYPE:
+
+  case NUMBER:
+
+  case CONSTANT:
+
+  case VAR:
+
+  case ARRAY:
+
+  case TYPE:
+
+  case IDSEQ:
+
+  case ID:
+
+  case PLUS:
+
+  case MINUS:
+
+  case DIV:
+
+  case MULT:
+
+  case MOD:
+
+  case EQ:
+
+  case LT:
+
+  case GT:
+
+  case GE:
+
+  case LE:
+
+  case NE:
+
+  case UMIN:
+
+  case UPL:
+
+  case IF:
+
+  case ELIF:
+
+  case LOOP:
+
+  case BREAK:
+
+  case CONTINUE:
+
+  case ASSI:
+
+  case AND:
+
+  case OR:
+
+  case LOR:
+
+  case LAND:
+  case LNOT:
+  case NOT:
+  case EXIT:
+  case KOMMA:
+
+  case FUNCCALL:
+
+  case PROCCALL:
+
+  case ARRAYL:
+
+  case STRING:
+
+  case RETURN:
+
+  }
+}
+
 void ast_llvm (ast t)
 {
   LLVMModuleRef mod = LLVMModuleCreateWithName("zds");
+  LLVMValueRef x = ast_compile(t);
 }
+

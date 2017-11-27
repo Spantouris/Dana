@@ -3,7 +3,7 @@
 export PATH := /usr/lib/llvm-3.8/bin:$(PATH)
 
 CFLAGS=-Wall `llvm-config --cflags`
-LDFLAGS=-v `llvm-config --cxxflags --ldflags --system-libs --libs all`
+LDFLAGS= `llvm-config --cxxflags --ldflags --system-libs --libs all`
 
 default: zds
 

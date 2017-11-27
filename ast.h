@@ -2,6 +2,8 @@
 #define __AST_H__
 
 #include "symbol.h"
+#include <llvm-c/Core.h>
+
 
 typedef enum
 {
@@ -155,6 +157,7 @@ ast ast_exit();
 
 int ast_run(ast t);
 void ast_sem(ast t);
+LLVMValueRef ast_compile(ast t);
 void ast_llvm(ast t);
 
 #endif
