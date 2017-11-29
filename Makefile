@@ -1,6 +1,6 @@
 .PHONY: clean distclean default
 
-export PATH := /usr/lib/llvm-3.8/bin:$(PATH)
+export PATH := /usr/local/opt/llvm/bin:$(PATH)
 
 CFLAGS=-Wall `llvm-config --cflags`
 LDFLAGS= `llvm-config --cxxflags --ldflags --system-libs --libs all`

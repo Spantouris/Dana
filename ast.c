@@ -958,7 +958,7 @@ LLVMValueRef ast_compile(ast t)
   case STRING:
 
   case RETURN:
-
+    break;
   }
 }
 
@@ -967,4 +967,3 @@ void ast_llvm (ast t)
   LLVMModuleRef mod = LLVMModuleCreateWithName("zds");
   LLVMValueRef x = ast_compile(t);
 }
-
