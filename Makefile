@@ -2,7 +2,7 @@
 
 export PATH := /usr/local/opt/llvm/bin:$(PATH)
 
-CFLAGS=-Wall `llvm-config --cflags`
+CFLAGS=-g -Wall `llvm-config --cflags`
 LDFLAGS= `llvm-config --cxxflags --ldflags --system-libs --libs all`
 
 default: zds

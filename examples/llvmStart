@@ -1,0 +1,3 @@
+def hello
+	var x is int
+	x := 5 + 10

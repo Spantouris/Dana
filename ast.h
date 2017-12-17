@@ -105,6 +105,7 @@ typedef struct ast_node
 		{
 			char* s;
 			Type t;
+			int numVars;
 			struct ast_node *header,*local,*block;
 		}def;
 

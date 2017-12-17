@@ -239,7 +239,8 @@ SymbolEntry * newVariable (const char * name, Type type)
         e->entryType = ENTRY_VARIABLE;
         e->u.eVariable.type = type;
         type->refCount++;
-        currentScope->negOffset -= sizeOfType(type);
+        //currentScope->negOffset -= sizeOfType(type);
+        currentScope->negOffset ++;
         e->u.eVariable.offset = currentScope->negOffset;
     }
     return e;

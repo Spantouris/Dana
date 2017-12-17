@@ -444,6 +444,7 @@ void ast_sem(ast t)
       printf("Def: %s with nesting: %d and type: %d\n",t->u.def.s,currentScope->nestingLevel,t->u.def.t);
       ast_sem(t->u.def.local);
       ast_sem(t->u.def.block);
+      t->u.def.numVars=currentScope->negOffset;
       closeScope();
     }
     else
@@ -461,6 +462,7 @@ void ast_sem(ast t)
       endFunctionHeader(e,t->u.def.t);
       ast_sem(t->u.def.local);
       ast_sem(t->u.def.block);
+      t->u.def.numVars = currentScope->negOffset;
       closeScope();
       Func x = currentFunctions;
       currentFunctions = x->prev;
@@ -863,6 +865,32 @@ void ast_sem(ast t)
   }
 }
 
+typedef union{
+  int i;
+  char c;
+} type;
+
+typedef struct function_refs
+{
+  LLVMValueRef functionRef;
+  char* name;
+  struct function_refs * prev;
+  type vars[0];
+} *FuncRef;
+
+FuncRef currentFuncRef = NULL,headFuncRef = NULL;
+
+
+LLVMValueRef constantInt(int n)
+{
+  return LLVMConstInt(LLVMInt32Type(),n,true);
+}
+
+LLVMModuleRef mod = NULL;
+LLVMPassManagerRef fpm = NULL;
+LLVMBuilderRef Builder = NULL;
+
+
 LLVMValueRef ast_compile(ast t)
 {
   if (t==NULL){
@@ -876,94 +904,174 @@ LLVMValueRef ast_compile(ast t)
     return;
   }
   case HEADER:
-
-  case DEF:
-
+    return;
+  case DEF:{
+    printf("hello");
+    printf("%d",t->u.def.numVars);
+    ast_compile(t->u.def.block);
+    return;
+  }
   case DECL:
+    return NULL;
 
   case FPAR:
+    return NULL;
 
   case FTYPE:
+    return NULL;
 
   case NUMBER:
-
+    return constantInt(t->u.number.num);
   case CONSTANT:
+    return NULL;
 
   case VAR:
+    return NULL;
 
   case ARRAY:
+    return NULL;
 
   case TYPE:
+    return NULL;
 
   case IDSEQ:
+    return NULL;
 
   case ID:
-
+    return;
   case PLUS:
-
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left);
+    LLVMValueRef right = ast_compile(t->u.block.right);
+    return LLVMBuildAdd(Builder,left,right,"addtemp");
+  }
   case MINUS:
+    return NULL;
 
   case DIV:
+    return NULL;
 
   case MULT:
+    return NULL;
 
   case MOD:
+    return NULL;
 
   case EQ:
+    return NULL;
 
   case LT:
+    return NULL;
 
   case GT:
+    return NULL;
 
   case GE:
+    return NULL;
 
   case LE:
+    return NULL;
 
   case NE:
-
+    return NULL;
   case UMIN:
-
+    return NULL;
   case UPL:
+    return NULL;
 
   case IF:
+    return NULL;
 
   case ELIF:
+    return NULL;
 
   case LOOP:
+    return NULL;
 
   case BREAK:
+    return NULL;
 
   case CONTINUE:
+    return NULL;
 
   case ASSI:
-
+  {
+    LLVMValueRef test = ast_compile(t->u.block.right);
+    return LLVMBuildStore(Builder,test,LLVMBuildGlobalString(Builder,"hello","h"));;
+  }
   case AND:
+    return NULL;
 
   case OR:
+    return NULL;
 
   case LOR:
+    return NULL;
 
   case LAND:
+    return NULL;
   case LNOT:
+    return NULL;
   case NOT:
+    return NULL;
   case EXIT:
+    return NULL;
   case KOMMA:
+    return NULL;
 
   case FUNCCALL:
+    return NULL;
 
   case PROCCALL:
+    return NULL;
 
   case ARRAYL:
+    return NULL;
 
   case STRING:
+    return NULL;
 
   case RETURN:
-    break;
+    return NULL;
   }
 }
 
 void ast_llvm (ast t)
 {
-  LLVMModuleRef mod = LLVMModuleCreateWithName("zds");
+  //cont = LLVMContextCreate ();
+  mod = LLVMModuleCreateWithName("zds");
+  fpm = LLVMCreateFunctionPassManagerForModule(mod);
+
+  LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+
+  LLVMValueRef func = LLVMAddFunction(mod,"main",ret);
+
+  // FuncRef mainFunc = malloc(sizeof(FuncRef));
+
+  // mainFunc->functionRef = func;
+
+  // mainFunc->name = "main";
+
+  // mainFunc->prev = NULL;
+
+  // currentFuncRef = mainFunc;
+  // headFuncRef = mainFunc;
+
+  //AllocaInst();
+
+  LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
+
+  Builder = LLVMCreateBuilder();
+
+  LLVMPositionBuilderAtEnd(Builder,BB);
+
   LLVMValueRef x = ast_compile(t);
+
+  LLVMBuildRet(Builder,constantInt(0));
+
+  //bool bad = LLVMVerifyModule(mod,LLVMReturnStatusAction,"Error");
+
+  printf("%s\n",LLVMPrintModuleToString(mod));
+
+  return;
 }
