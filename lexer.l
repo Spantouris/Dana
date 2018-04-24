@@ -1,7 +1,7 @@
 %{
-#include "ast.h"
-#include "parser.h"
-#include "stack.h"
+#include "ast.hpp"
+#include "parser.hpp"
+#include "stack.hpp"
 
 #define T_eof 0
 
@@ -59,7 +59,7 @@ H [a-fA-F0-9]
 "true"      { yylval.ln = linenumber; return T_true; }
 "var"       { yylval.ln = linenumber; return T_var; }
 
-{L}({L}|{D}|"_")*	{ yylval.id = malloc(sizeof(struct id_val)); yylval.id->ln = linenumber; yylval.id->s= malloc(sizeof(char)*(strlen(yytext)+1)); strcpy(yylval.id->s,yytext); yylval.id->s[strlen(yytext)] = '\0'; return T_id; }
+{L}({L}|{D}|"_")*	{ yylval.id = new struct id_val; yylval.id->ln = linenumber; yylval.id->s= new char[(strlen(yytext)+1)]; strcpy(yylval.id->s,yytext); yylval.id->s[strlen(yytext)] = '\0'; return T_id; }
 
 {D}+          		{ yylval.n = atoi(yytext); return T_number; }
 

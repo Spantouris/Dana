@@ -1,10 +1,12 @@
 %{
-#include <stdio.h>
-#include <stdlib.h>
+#include <iostream>
 #include <string.h>
-#include "stack.h"
-#include "ast.h"
+
+#include "stack.hpp"
+#include "ast.hpp"
 #include "symbol.h"
+
+using namespace std;
 
 void yyerror (const char *msg);
 int yylex(void);
@@ -271,8 +273,8 @@ cond:
 %%
 
 void yyerror (const char *msg) {
-  fprintf(stderr, "Zds error: %s\n", msg);
-  fprintf(stderr, "Aborting, I've had enough with line %d...\n",linenumber);
+  cout << "Zds error: " << msg << endl;
+  cout << "Aborting, I've had enough with line " << linenumber << endl;
   exit(1);
 }
 
@@ -291,18 +293,18 @@ int main(int argc, char *argv[])
 
 	for(int i=1;i<argc; i++)
 	{
-		if(strcmp(argv[i],"-l")==0)
+		if(strcmp(argv[i],"-l") == 0)
 		{
 			offside = 1;
 		}
 	}
 
 	if (yyparse()) return 1;
-	printf("Parsing was successful.\n");
-	initSymbolTable(997);
-	ast_sem(t);
-	ast_llvm(t);
-	//ast_run(t);
-	destroySymbolTable();
+	cout << "Parsing was successful." << endl;
+	// initSymbolTable(997);
+	// ast_sem(t);
+	// ast_llvm(t);
+	// //ast_run(t);
+	// destroySymbolTable();
 	return 0;
 }
