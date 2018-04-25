@@ -1,3 +1,5 @@
 def hello
-	var x is int
-	x := 5 + 10
+	var x y is int
+	x := 5 + 10 + 1000+ 10201320
+	x := 213/100
+	y := 34232 % 30000

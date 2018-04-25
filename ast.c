@@ -852,7 +852,7 @@ void ast_sem(ast t)
   }
   case STRING:
   {
-    printf("Hello\n");  //Implement
+    // printf("Hello\n");  //Implement
     return;
   }
   case RETURN:
@@ -906,8 +906,8 @@ LLVMValueRef ast_compile(ast t)
   case HEADER:
     return;
   case DEF:{
-    printf("hello");
-    printf("%d",t->u.def.numVars);
+    // printf("hello");
+    // printf("%d",t->u.def.numVars);
     ast_compile(t->u.def.block);
     return;
   }
@@ -926,8 +926,9 @@ LLVMValueRef ast_compile(ast t)
     return NULL;
 
   case VAR:
+  {
     return NULL;
-
+  }  
   case ARRAY:
     return NULL;
 
@@ -938,7 +939,10 @@ LLVMValueRef ast_compile(ast t)
     return NULL;
 
   case ID:
-    return;
+  {
+    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,"hi");
+    return LLVMBuildLoad(Builder,getGlobal,"z");
+  }
   case PLUS:
   {
     LLVMValueRef left = ast_compile(t->u.block.left);
@@ -946,17 +950,29 @@ LLVMValueRef ast_compile(ast t)
     return LLVMBuildAdd(Builder,left,right,"addtemp");
   }
   case MINUS:
-    return NULL;
-
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left);
+    LLVMValueRef right = ast_compile(t->u.block.right);
+    return LLVMBuildSub(Builder,left,right,"subtemp");
+  }
   case DIV:
-    return NULL;
-
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left);
+    LLVMValueRef right = ast_compile(t->u.block.right);
+    return LLVMBuildUDiv(Builder,left,right,"divtemp");
+  }
   case MULT:
-    return NULL;
-
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left);
+    LLVMValueRef right = ast_compile(t->u.block.right);
+    return LLVMBuildMul(Builder,left,right,"multtemp");
+  }
   case MOD:
-    return NULL;
-
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left);
+    LLVMValueRef right = ast_compile(t->u.block.right);
+    return LLVMBuildURem(Builder,left,right,"modtemp");
+  }
   case EQ:
     return NULL;
 
@@ -997,7 +1013,8 @@ LLVMValueRef ast_compile(ast t)
   case ASSI:
   {
     LLVMValueRef test = ast_compile(t->u.block.right);
-    return LLVMBuildStore(Builder,test,LLVMBuildGlobalString(Builder,"hello","h"));;
+    LLVMValueRef global =  LLVMAddGlobal(mod,LLVMInt32Type(),"hi");
+    return LLVMBuildStore(Builder,test,global);
   }
   case AND:
     return NULL;
@@ -1038,6 +1055,7 @@ LLVMValueRef ast_compile(ast t)
 
 void ast_llvm (ast t)
 {
+  printf("---------LLVM---------\n\n");
   //cont = LLVMContextCreate ();
   mod = LLVMModuleCreateWithName("zds");
   fpm = LLVMCreateFunctionPassManagerForModule(mod);
