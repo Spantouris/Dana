@@ -889,7 +889,7 @@ LLVMValueRef constantInt(int n)
 LLVMModuleRef mod = NULL;
 LLVMPassManagerRef fpm = NULL;
 LLVMBuilderRef Builder = NULL;
-
+LLVMValueRef func = NULL;
 
 LLVMValueRef ast_compile(ast t)
 {
@@ -974,7 +974,11 @@ LLVMValueRef ast_compile(ast t)
     return LLVMBuildURem(Builder,left,right,"modtemp");
   }
   case EQ:
-    return NULL;
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left);
+    LLVMValueRef right = ast_compile(t->u.block.right);
+    return LLVMBuildICmp (Builder,LLVMIntEQ, left,right, "condtemp");
+  }
 
   case LT:
     return NULL;
@@ -996,7 +1000,13 @@ LLVMValueRef ast_compile(ast t)
     return NULL;
 
   case IF:
-    return NULL;
+  {
+    LLVMValueRef cond = ast_compile(t->u.uif.cond);
+    LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"ifcond");
+    LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"thencond");
+    // LLVMBasicBlockRef BB3 = LLVMAppendBasicBlock(func,"elsecond");
+    return LLVMBuildCondBr(Builder,cond,BB1,BB2);
+  }
 
   case ELIF:
     return NULL;
@@ -1062,7 +1072,7 @@ void ast_llvm (ast t)
 
   LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
 
-  LLVMValueRef func = LLVMAddFunction(mod,"main",ret);
+  func = LLVMAddFunction(mod,"main",ret);
 
   // FuncRef mainFunc = malloc(sizeof(FuncRef));
 
