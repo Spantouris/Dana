@@ -928,7 +928,9 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     return NULL;
 
   case NUMBER:
+  {
     return constantInt(t->u.number.num);
+  }
   case CONSTANT:
     return NULL;
 
@@ -1017,9 +1019,15 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     return LLVMBuildICmp (Builder,LLVMIntNE, left,right, "condtemp");
   }
   case UMIN:
-    return NULL;
+  {    
+    LLVMValueRef left = constantInt(-1);
+    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL);
+    return LLVMBuildMul(Builder,left,right,"multtemp");
+  }
   case UPL:
-    return NULL;
+  {
+    return ast_compile(t->u.block.right,NULL,NULL);
+  }
   case IF:
   {
     LLVMValueRef cond = ast_compile(t->u.uif.cond,NULL,NULL);
