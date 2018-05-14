@@ -898,6 +898,28 @@ LLVMPassManagerRef fpm = NULL;
 LLVMBuilderRef Builder = NULL;
 LLVMValueRef func = NULL;
 
+// dokimiiiiiiiiiiiiiiiiiiiiiiiii
+LLVMBasicBlockRef kapaBreak = NULL;
+
+// typedef struct functions
+// {
+//   SymbolEntry *e;
+//   struct functions *prev;
+// }*Func;
+
+// typedef struct loops
+// {
+//   char* id;
+//   struct loops *next;
+// }*Loop;
+
+// Loop currentLoops = NULL;
+// Func currentFunctions = NULL;
+// SymbolEntry *currentParameter = NULL;
+// SymbolEntry *lastParameter = NULL;
+
+
+
 LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock)
 {
   if (t==NULL){
@@ -1107,10 +1129,38 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     return NULL;    
   }
   case LOOP:
+  {
+    if (t->u.loop.id == NULL)
+    {
+    LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"loopblock");  
+    LLVMPositionBuilderAtEnd(Builder,BB1);
+    LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"afterloop");  
+    kapaBreak = BB2;
+    LLVMValueRef block = ast_compile(t->u.loop.block,NULL,NULL);
+    LLVMBuildBr(Builder,BB1);
+    LLVMPositionBuilderAtEnd(Builder,BB2);
+    }
+    else
+    {
+    LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"LOOPA");  
+    LLVMPositionBuilderAtEnd(Builder,BB1);
+    LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"AFTERLOOPA");  
+    kapaBreak = BB2;
+    LLVMValueRef block = ast_compile(t->u.loop.block,NULL,NULL);
+    LLVMBuildBr(Builder,BB1);
+    LLVMPositionBuilderAtEnd(Builder,BB2);
+    }
+
     return NULL;
+  }
 
   case BREAK:
+  {
+
+    LLVMBuildBr(Builder,kapaBreak);
+    
     return NULL;
+  }
 
   case CONTINUE:
     return NULL;
