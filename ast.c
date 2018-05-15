@@ -984,9 +984,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     }
     else 
     {
-
-
       LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+
+      LLVMValueRef prevFunc = func;
+
       func = LLVMAddFunction(mod,t->u.def.s,ret);
       LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
 
@@ -999,7 +1000,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       ast_compile(t->u.def.local,NULL,NULL);
       ast_compile(t->u.def.block,NULL,NULL);
 
-      func = LLVMGetPreviousFunction(func);
+      func = prevFunc;
       LLVMPositionBuilderAtEnd(Builder,prev);
 
     }
