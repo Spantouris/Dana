@@ -736,7 +736,39 @@ void ast_sem(ast t)
     return;
   }
   case CONTINUE:
+  {
+    if (loopnumber>0)
+    {
+      if (t->u.ucontinue.st != NULL)
+      {
+        Loop te = currentLoops;
+        while (te!=NULL)
+        {
+          if (te->id==NULL)
+          {
+            te=te->next;
+          }
+          else if(strcmp(te->id,t->u.ucontinue.st)!=0)
+          {
+            te=te->next;
+          }
+          else
+          {
+            return;
+          }
+        }
+        linecount = t->linenumber;
+        error("Loop name %s not found",t->u.ucontinue.st);
+      }
+      else return;
+    }
+    else
+    {
+      linecount = t->linenumber;
+      error("Continue witout a loop");
+    }
     return;
+  }
   case ASSI:
     linecount = t->linenumber;
     ast_sem(t->u.block.left);
@@ -898,27 +930,24 @@ LLVMPassManagerRef fpm = NULL;
 LLVMBuilderRef Builder = NULL;
 LLVMValueRef func = NULL;
 
-// dokimiiiiiiiiiiiiiiiiiiiiiiiii
-LLVMBasicBlockRef kapaBreak = NULL;
-
 // typedef struct functions
 // {
 //   SymbolEntry *e;
 //   struct functions *prev;
 // }*Func;
-
-// typedef struct loops
-// {
-//   char* id;
-//   struct loops *next;
-// }*Loop;
-
-// Loop currentLoops = NULL;
 // Func currentFunctions = NULL;
 // SymbolEntry *currentParameter = NULL;
 // SymbolEntry *lastParameter = NULL;
 
+typedef struct loopsLLVM
+{
+  char* id;
+  LLVMBasicBlockRef loopblock;
+  LLVMBasicBlockRef afterblock;
+  struct loops *next;
+}*LoopLLVM;
 
+LoopLLVM currentLLVMLoops = NULL;
 
 LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock)
 {
@@ -935,8 +964,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case HEADER:
     return;
   case DEF:{
-    // printf("hello");
-    // printf("%d",t->u.def.numVars);
     ast_compile(t->u.def.block,NULL,NULL);
     return;
   }
@@ -1130,41 +1157,76 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case LOOP:
   {
-    if (t->u.loop.id == NULL)
+    LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"loopblock"); 
+    if(currentLLVMLoops != NULL)
     {
-    LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"loopblock");  
-    LLVMPositionBuilderAtEnd(Builder,BB1);
-    LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"afterloop");  
-    kapaBreak = BB2;
-    LLVMValueRef block = ast_compile(t->u.loop.block,NULL,NULL);
-    LLVMBuildBr(Builder,BB1);
-    LLVMPositionBuilderAtEnd(Builder,BB2);
-    }
-    else
-    {
-    LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"LOOPA");  
-    LLVMPositionBuilderAtEnd(Builder,BB1);
-    LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"AFTERLOOPA");  
-    kapaBreak = BB2;
-    LLVMValueRef block = ast_compile(t->u.loop.block,NULL,NULL);
-    LLVMBuildBr(Builder,BB1);
-    LLVMPositionBuilderAtEnd(Builder,BB2);
+      LLVMBuildBr(Builder,BB1);
     }
 
+    LLVMPositionBuilderAtEnd(Builder,BB1);
+    LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"afterloop");
+
+    LoopLLVM temp = malloc(sizeof(struct loopsLLVM));  
+    temp->loopblock = BB1;
+    temp->afterblock = BB2;
+    temp->next = currentLLVMLoops;
+    if (t->u.loop.id != NULL)
+    {
+      temp->id=t->u.loop.id;
+    }
+    currentLLVMLoops = temp;    
+    LLVMValueRef block = ast_compile(t->u.loop.block,NULL,NULL);
+    currentLLVMLoops = currentLLVMLoops->next;
+    free(temp);
+
+    LLVMBuildBr(Builder,BB1);
+    LLVMPositionBuilderAtEnd(Builder,BB2); 
     return NULL;
   }
-
   case BREAK:
   {
-
-    LLVMBuildBr(Builder,kapaBreak);
-    
+    LoopLLVM te = currentLLVMLoops;
+    while (te!=NULL && t->u.ubreak.st != NULL)
+    {
+      if (te->id==NULL)
+      {
+        te=te->next;
+      }
+      else if(strcmp(te->id,t->u.ubreak.st)!=0)
+      {        
+        te=te->next;
+      }
+      else
+      {
+        LLVMBuildBr(Builder,te->afterblock);
+        return NULL;
+      }
+    }
+    LLVMBuildBr(Builder,currentLLVMLoops->afterblock);    
     return NULL;
   }
-
   case CONTINUE:
+  {
+    LoopLLVM te = currentLLVMLoops;
+    while (te!=NULL && t->u.ucontinue.st != NULL)
+    {
+      if (te->id==NULL)
+      {
+        te=te->next;
+      }
+      else if(strcmp(te->id,t->u.ucontinue.st)!=0)
+      {        
+        te=te->next;
+      }
+      else
+      {
+        LLVMBuildBr(Builder,te->loopblock);
+        return NULL;
+      }
+    }
+    LLVMBuildBr(Builder,currentLLVMLoops->loopblock);    
     return NULL;
-
+  }
   case ASSI:
   {
     LLVMValueRef test = ast_compile(t->u.block.right,NULL,NULL);
@@ -1172,20 +1234,40 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     return LLVMBuildStore(Builder,test,global);
   }
   case AND:
-    return NULL;
-
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
+    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL);
+    return LLVMBuildAnd(Builder, left, right, "andtemp");
+  }
   case OR:
-    return NULL;
-
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
+    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL);
+    return LLVMBuildOr(Builder, left, right, "ortemp");
+  }
+  // LEFT TO TEST 
   case LOR:
-    return NULL;
-
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
+    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL);
+    return LLVMBuildOr(Builder, left, right, "lortemp");
+  }
   case LAND:
-    return NULL;
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
+    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL);
+    return LLVMBuildAnd(Builder, left, right, "landtemp");
+  }
   case LNOT:
-    return NULL;
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
+    return LLVMBuildNot(Builder, left, "lnottemp");
+  }
   case NOT:
-    return NULL;
+  {
+    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
+    return LLVMBuildNot(Builder, left, "nottemp");
+  }
   case EXIT:
     return NULL;
   case KOMMA:
