@@ -1,5 +1,9 @@
 def hello
 	var x y is int
+	def hello2
+		var x y is int
+		x:=5
+		y:=10
 	x := 5 + 10 + 1000+ 10201320
 	x := 213/100
 	y := 34232 % 30000
@@ -8,4 +12,5 @@ def hello
 		x:=4
 		loop:
 			x := 0
+			break
 	y := 10

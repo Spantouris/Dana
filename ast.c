@@ -962,13 +962,56 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     return;
   }
   case HEADER:
-    return;
-  case DEF:{
-    ast_compile(t->u.def.block,NULL,NULL);
+  {
+
     return;
   }
+  case DEF:
+  {
+    if (func == NULL)
+    {
+
+      LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+
+      func = LLVMAddFunction(mod,t->u.def.s,ret);
+
+      LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
+
+      LLVMPositionBuilderAtEnd(Builder,BB);
+
+      ast_compile(t->u.def.local,NULL,NULL);
+      ast_compile(t->u.def.block,NULL,NULL);
+    }
+    else 
+    {
+
+
+      LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+      func = LLVMAddFunction(mod,t->u.def.s,ret);
+      LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
+
+      LLVMBasicBlockRef prev = LLVMGetInsertBlock(Builder);
+
+      LLVMPositionBuilderAtEnd(Builder,BB);
+
+
+      // ast_compile(t->u.def.header,NULL,NULL);
+      ast_compile(t->u.def.local,NULL,NULL);
+      ast_compile(t->u.def.block,NULL,NULL);
+
+      func = LLVMGetPreviousFunction(func);
+      LLVMPositionBuilderAtEnd(Builder,prev);
+
+    }
+
+    return;
+  }
+
   case DECL:
+  {
+
     return NULL;
+  }
 
   case FPAR:
     return NULL;
@@ -985,6 +1028,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
   case VAR:
   {
+    
     return NULL;
   }  
   case ARRAY:
@@ -1001,6 +1045,24 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,t->u.identifier.id);
     return LLVMBuildLoad(Builder,getGlobal,t->u.identifier.id);
   }
+
+  case ASSI:
+  {
+    LLVMValueRef test = ast_compile(t->u.block.right,NULL,NULL);
+    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,t->u.block.left->u.identifier.id);
+    if(getGlobal == NULL)
+    {
+      LLVMValueRef global =  LLVMAddGlobal(mod,LLVMInt32Type(),t->u.block.left->u.identifier.id);
+      LLVMSetLinkage(global,LLVMPrivateLinkage);
+      LLVMSetInitializer(global,constantInt(0));
+      return LLVMBuildStore(Builder,test,global);
+    }
+    else
+    {
+      return LLVMBuildStore(Builder,test,getGlobal);
+    }    
+  }
+
   case PLUS:
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
@@ -1224,22 +1286,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     LLVMBuildBr(Builder,currentLLVMLoops->loopblock);    
     return NULL;
   }
-  case ASSI:
-  {
-    LLVMValueRef test = ast_compile(t->u.block.right,NULL,NULL);
-    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,t->u.block.left->u.identifier.id);
-    if(getGlobal == NULL)
-    {
-      LLVMValueRef global =  LLVMAddGlobal(mod,LLVMInt32Type(),t->u.block.left->u.identifier.id);
-      LLVMSetLinkage(global,LLVMPrivateLinkage);
-      LLVMSetInitializer(global,constantInt(0));
-      return LLVMBuildStore(Builder,test,global);
-    }
-    else
-    {
-      return LLVMBuildStore(Builder,test,getGlobal);
-    }    
-  }
+
   case AND:
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
@@ -1305,15 +1352,17 @@ void ast_llvm (ast t)
 
   LLVMInitializeFunctionPassManager(fpm);
 
-  LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+  // LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
 
-  func = LLVMAddFunction(mod,"main",ret);
+  // func = LLVMAddFunction(mod,"main",ret);
 
-  LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
+  // LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
 
   Builder = LLVMCreateBuilder();
 
-  LLVMPositionBuilderAtEnd(Builder,BB);
+  // LLVMPositionBuilderAtEnd(Builder,BB);
+
+
 
   LLVMValueRef x = ast_compile(t, NULL, NULL);
 
