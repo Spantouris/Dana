@@ -998,8 +998,8 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
   case ID:
   {
-    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,"hi");
-    return LLVMBuildLoad(Builder,getGlobal,"z");
+    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,t->u.identifier.id);
+    return LLVMBuildLoad(Builder,getGlobal,t->u.identifier.id);
   }
   case PLUS:
   {
@@ -1230,8 +1230,16 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case ASSI:
   {
     LLVMValueRef test = ast_compile(t->u.block.right,NULL,NULL);
-    LLVMValueRef global =  LLVMAddGlobal(mod,LLVMInt32Type(),"hi");
-    return LLVMBuildStore(Builder,test,global);
+    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,t->u.block.left->u.identifier.id);
+    if(getGlobal == NULL)
+    {
+      LLVMValueRef global =  LLVMAddGlobal(mod,LLVMInt32Type(),t->u.block.left->u.identifier.id);
+      return LLVMBuildStore(Builder,test,global);
+    }
+    else
+    {
+      return LLVMBuildStore(Builder,test,getGlobal);
+    }    
   }
   case AND:
   {
