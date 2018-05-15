@@ -1158,10 +1158,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case LOOP:
   {
     LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"loopblock"); 
-    if(currentLLVMLoops != NULL)
-    {
-      LLVMBuildBr(Builder,BB1);
-    }
+    LLVMBuildBr(Builder,BB1);
 
     LLVMPositionBuilderAtEnd(Builder,BB1);
     LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"afterloop");
@@ -1234,6 +1231,8 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     if(getGlobal == NULL)
     {
       LLVMValueRef global =  LLVMAddGlobal(mod,LLVMInt32Type(),t->u.block.left->u.identifier.id);
+      LLVMSetLinkage(global,LLVMPrivateLinkage);
+      LLVMSetInitializer(global,constantInt(0));
       return LLVMBuildStore(Builder,test,global);
     }
     else
@@ -1303,6 +1302,8 @@ void ast_llvm (ast t)
   printf("---------LLVM---------\n\n");
   mod = LLVMModuleCreateWithName("zds");
   fpm = LLVMCreateFunctionPassManagerForModule(mod);
+
+  LLVMInitializeFunctionPassManager(fpm);
 
   LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
 

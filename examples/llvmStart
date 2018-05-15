@@ -4,9 +4,8 @@ def hello
 	x := 213/100
 	y := 34232 % 30000
 	y := 5 - (-5)
-	if x>=1: x:=4
-	elif y<=1 and x<=2: x:=120
-	elif not x<=2: y:=12
-	elif x<=2 or y >= 1100: y:=124		
-	else: y:=4
+	if x>=1: 
+		x:=4
+		loop:
+			x := 0
 	y := 10
