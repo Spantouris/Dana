@@ -1,4 +1,4 @@
-.PHONY: clean distclean default
+.PHONY: clean distclean default new
 
 export PATH := /usr/local/opt/llvm/bin:$(PATH)
 
@@ -26,3 +26,6 @@ clean:
 
 distclean: clean
 	$(RM) zds
+
+new: clean
+	make
