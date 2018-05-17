@@ -925,6 +925,17 @@ LLVMValueRef constantInt(int n)
   return LLVMConstInt(LLVMInt32Type(),n,true);
 }
 
+char* makeNewName(char* funcName,char* varName)
+{
+  char * newname = malloc(sizeof(strlen(funcName)+strlen(varName)+2));
+  newname[0]='\0';
+  char * under = "_";
+  strcat(newname,funcName);
+  strcat(newname,under);
+  strcat(newname,varName);
+  return newname;
+}
+
 LLVMModuleRef mod = NULL;
 LLVMPassManagerRef fpm = NULL;
 LLVMBuilderRef Builder = NULL;
@@ -983,7 +994,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       temp->name = t->u.def.s;
       temp->prev = NULL;
       temp->nestingLevel = 1;
-      printf("%d",temp->nestingLevel);
 
       currentLLVMFunctions = temp;
 
@@ -1009,7 +1019,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       LLVMFunc temp = malloc(sizeof(struct LLVMfunctions));
       temp->name = t->u.def.s;
       temp->nestingLevel = currentScope->nestingLevel + 1;
-      printf("%d",temp->nestingLevel);
       temp->prev = currentLLVMFunctions;
       currentLLVMFunctions = temp;
 
@@ -1050,7 +1059,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
   case VAR:
   {
-    
+    ast_compile(t->u.block.left,NULL,NULL);
     return NULL;
   }  
   case ARRAY:
@@ -1058,33 +1067,35 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
   case TYPE:
     return NULL;
-
   case IDSEQ:
-    return NULL;
+  {
+    char* newname = makeNewName(currentLLVMFunctions->name,t->u.idseq.id);
+    newVariable(t->u.idseq.id, t->u.idseq.t);
 
+    // Change Type
+    LLVMValueRef global =  LLVMAddGlobal(mod,LLVMInt32Type(),newname);
+    LLVMSetLinkage(global,LLVMPrivateLinkage);
+    LLVMSetInitializer(global,constantInt(0));
+    ast_compile(t->u.idseq.right,NULL,NULL);
+    return NULL;
+  }
   case ID:
   {
     SymbolEntry *e = lookup(t->u.identifier.id);
-    printf("%d",e);
-    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,t->u.identifier.id);
-    return LLVMBuildLoad(Builder,getGlobal,t->u.identifier.id);
+    LLVMFunc tempFunc = currentLLVMFunctions;
+    while(tempFunc->nestingLevel!=e->nestingLevel)
+    {
+      tempFunc=tempFunc->prev;
+    }
+    char* newname = makeNewName(tempFunc->name,t->u.identifier.id);    
+    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,newname);
+    return LLVMBuildLoad(Builder,getGlobal,newname);
   }
-
   case ASSI:
   {
     LLVMValueRef test = ast_compile(t->u.block.right,NULL,NULL);
-    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,t->u.block.left->u.identifier.id);
-    if(getGlobal == NULL)
-    {
-      LLVMValueRef global =  LLVMAddGlobal(mod,LLVMInt32Type(),t->u.block.left->u.identifier.id);
-      LLVMSetLinkage(global,LLVMPrivateLinkage);
-      LLVMSetInitializer(global,constantInt(0));
-      return LLVMBuildStore(Builder,test,global);
-    }
-    else
-    {
-      return LLVMBuildStore(Builder,test,getGlobal);
-    }    
+    LLVMValueRef var = ast_compile(t->u.block.left,NULL,NULL);
+    return LLVMBuildStore(Builder,test,var);
   }
 
   case PLUS:
