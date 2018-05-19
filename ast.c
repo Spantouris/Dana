@@ -399,6 +399,7 @@ int functionParam = 0;
 typedef struct functions
 {
   SymbolEntry *e;
+  char * name;
   struct functions *prev;
 }*Func;
 
@@ -438,14 +439,29 @@ void ast_sem(ast t)
   {
     t->u.def.s = t->u.def.header->u.header.s;
     t->u.def.t = t->u.def.header->u.header.t;
+    Func cF = currentFunctions;
+    while(cF!=NULL && strcmp(cF->name,t->u.def.s))
+    {
+      cF = cF->prev;
+    }
+    if(cF!=NULL)
+    {
+      error("Same function name");
+    }
     if(currentScope==NULL)
     {
       openScope();
       printf("Def: %s with nesting: %d and type: %d\n",t->u.def.s,currentScope->nestingLevel,t->u.def.t);
+      Func f = malloc(sizeof(struct functions));
+      f->e = NULL;
+      f->prev = currentFunctions;
+      f->name = t->u.def.s;
+      currentFunctions = f;
       ast_sem(t->u.def.local);
       ast_sem(t->u.def.block);
       t->u.def.numVars=currentScope->negOffset;
       closeScope();
+      free(f);
     }
     else
     {
@@ -455,6 +471,7 @@ void ast_sem(ast t)
       Func f = malloc(sizeof(struct functions));
       f->e = e;
       f->prev = currentFunctions;
+      f->name = t->u.def.s;
       currentFunctions = f;
       functionParam=1;
       ast_sem(t->u.def.header);
@@ -477,10 +494,11 @@ void ast_sem(ast t)
     SymbolEntry *e = newFunction(t->u.decl.id);
     forwardFunction(e);
     openScope();
-    printf("Decl: %s with nesting: %d and type: %d\n",t->u.def.s,currentScope->nestingLevel,t->u.def.t);
+    printf("Decl: %s with nesting: %d and type: %d\n",t->u.decl.id,currentScope->nestingLevel,t->u.decl.t);
     Func f = malloc(sizeof(struct functions));
     f->e = e;
     f->prev = currentFunctions;
+    f->name = t->u.decl.id;
     currentFunctions = f;
     functionParam=1;
     ast_sem(t->u.decl.right);
@@ -939,6 +957,7 @@ char* makeNewName(char* funcName,char* varName)
 LLVMModuleRef mod = NULL;
 LLVMPassManagerRef fpm = NULL;
 LLVMBuilderRef Builder = NULL;
+LLVMBasicBlockRef mainBlock = NULL;
 LLVMValueRef func = NULL;
 
 typedef struct LLVMfunctions
@@ -958,6 +977,8 @@ typedef struct loopsLLVM
   LLVMBasicBlockRef afterblock;
   struct loops *next;
 }*LoopLLVM;
+
+int assignment = 0;
 
 LoopLLVM currentLLVMLoops = NULL;
 
@@ -980,11 +1001,13 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case DEF:
   {
-    if (func == NULL)
+    if (currentLLVMFunctions == NULL)
     {
       LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
 
       func = LLVMAddFunction(mod,t->u.def.s,ret);
+
+      LLVMBuildCall(Builder,func,NULL,0,"FirstCall");
 
       LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
 
@@ -1002,6 +1025,8 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       ast_compile(t->u.def.block,NULL,NULL);
       closeScope();
       free(temp);
+      LLVMBuildRet(Builder,constantInt(0));
+      LLVMPositionBuilderAtEnd(Builder,mainBlock);
     }
     else 
     {
@@ -1032,6 +1057,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       free(temp);
 
       func = prevFunc;
+
+      //Remove after we make return
+      LLVMBuildRet(Builder,constantInt(0));
+
       LLVMPositionBuilderAtEnd(Builder,prev);
     }
 
@@ -1087,14 +1116,20 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     {
       tempFunc=tempFunc->prev;
     }
-    char* newname = makeNewName(tempFunc->name,t->u.identifier.id);    
+    char* newname = makeNewName(tempFunc->name,t->u.identifier.id);  
     LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,newname);
-    return LLVMBuildLoad(Builder,getGlobal,newname);
+    if(assignment)
+    {
+      return getGlobal;
+    }
+    return LLVMBuildLoad(Builder,getGlobal,"tempLoad");
   }
   case ASSI:
   {
     LLVMValueRef test = ast_compile(t->u.block.right,NULL,NULL);
+    assignment = 1;
     LLVMValueRef var = ast_compile(t->u.block.left,NULL,NULL);
+    assignment = 0;
     return LLVMBuildStore(Builder,test,var);
   }
 
@@ -1387,17 +1422,15 @@ void ast_llvm (ast t)
 
   LLVMInitializeFunctionPassManager(fpm);
 
-  // LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+  LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
 
-  // func = LLVMAddFunction(mod,"main",ret);
+  func = LLVMAddFunction(mod,"main",ret);
 
-  // LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
+  mainBlock = LLVMAppendBasicBlock(func,"entry");
 
   Builder = LLVMCreateBuilder();
 
-  // LLVMPositionBuilderAtEnd(Builder,BB);
-
-
+  LLVMPositionBuilderAtEnd(Builder,mainBlock);
 
   LLVMValueRef x = ast_compile(t, NULL, NULL);
 

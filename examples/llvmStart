@@ -1,23 +1,26 @@
 def hello
 	var x y is int
-	def hello2
-		var x y is int
+	def hello3
+		var x is int
 
-		def hello3
+		def hello2
 			var z is int
 			z:=5
 		x:=5
 		y:=10
 	def ja
-		var w is int
-		w := 8
+		var x is int
+		x := 8
 	x := 5 + 10 + 1000+ 10201320
 	x := 213/100
 	y := 34232 % 30000
 	y := 5 - (-5)
-	if x>=1: 
+	y := 5 + x
+	if x+4=y: 
 		x:=4
 		loop:
 			x := 0
 			break
+	if x=y:
+		x:=490
 	y := 10
