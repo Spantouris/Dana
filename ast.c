@@ -887,12 +887,12 @@ void ast_sem(ast t)
     ast_sem(t->u.proccall.block);
     return;
   }
+  //Emfolevmena Arrays kai metavlites mesa se array sizes
   case ARRAYL:{
     currentDims++;
     ast_sem(t->u.arrayl.left);
     ast_sem(t->u.arrayl.right);
-    Type right;
-    right = getType(t->u.arrayl.right);
+    Type right = getType(t->u.arrayl.right);
     if (!equalType(right, typeInteger))
     {
       error("Dimension need to be an integer");
@@ -984,6 +984,7 @@ typedef struct loopsLLVM
 }*LoopLLVM;
 
 int assignment = 0;
+// int arraySize = 0;
 
 LoopLLVM currentLLVMLoops = NULL;
 
@@ -1001,7 +1002,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case HEADER:
   {
-
     return;
   }
   case DEF:
@@ -1071,13 +1071,11 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
     return;
   }
-
   case DECL:
   {
-
+    //Implement
     return NULL;
   }
-
   case FPAR:
     return NULL;
 
@@ -1099,7 +1097,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }  
   case ARRAY:
     return NULL;
-
   case TYPE:
     return NULL;
   case IDSEQ:
@@ -1173,6 +1170,11 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     }
     return LLVMBuildLoad(Builder,getGlobal,"tempLoad");
   }
+  case ARRAYL:
+  {
+    // ast_compile(t->u.arrayl.right,NULL,NULL);
+    return NULL;
+  }
   case ASSI:
   {
     LLVMValueRef test = ast_compile(t->u.block.right,NULL,NULL);
@@ -1181,7 +1183,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     assignment = 0;
     return LLVMBuildStore(Builder,test,var);
   }
-
   case PLUS:
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
@@ -1405,7 +1406,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     LLVMBuildBr(Builder,currentLLVMLoops->loopblock);    
     return NULL;
   }
-
   case AND:
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL);
@@ -1445,19 +1445,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     return NULL;
   case KOMMA:
     return NULL;
-
   case FUNCCALL:
     return NULL;
-
   case PROCCALL:
     return NULL;
-
-  case ARRAYL:
-    return NULL;
-
   case STRING:
     return NULL;
-
   case RETURN:
     return NULL;
   }
