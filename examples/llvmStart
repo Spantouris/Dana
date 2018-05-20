@@ -1,5 +1,8 @@
 def hello
 	var x y is int
+	var w is int[4][20]
+	var w2 is byte[4][20]
+	var z is byte
 	def hello3
 		var x is int
 
@@ -16,6 +19,7 @@ def hello
 	y := 34232 % 30000
 	y := 5 - (-5)
 	y := 5 + x
+	z := 'a'
 	if x+4=y: 
 		x:=4
 		loop:

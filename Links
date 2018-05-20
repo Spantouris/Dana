@@ -21,3 +21,7 @@ http://llvm.org/doxygen/group__LLVMCCoreInstructionBuilder.html
 http://llvm.org/doxygen/group__LLVMCCoreValueBasicBlock.html
 
 http://llvm.org/doxygen/group__LLVMCCoreValueFunctionParameters.html
+
+http://llvm.org/doxygen/group__LLVMCCoreTypeInt.html
+
+http://llvm.org/doxygen/group__LLVMCCoreValueConstantScalar.html

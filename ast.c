@@ -938,16 +938,21 @@ typedef struct function_refs
 FuncRef currentFuncRef = NULL,headFuncRef = NULL;
 
 
-LLVMValueRef constantInt(int n)
+LLVMValueRef constant32Int(int n)
 {
   return LLVMConstInt(LLVMInt32Type(),n,true);
+}
+
+LLVMValueRef constant8Int(int n)
+{
+  return LLVMConstInt(LLVMInt8Type(),n,true);
 }
 
 char* makeNewName(char* funcName,char* varName)
 {
   char * newname = malloc(sizeof(strlen(funcName)+strlen(varName)+2));
   newname[0]='\0';
-  char * under = "_";
+  const char * under = "_";
   strcat(newname,funcName);
   strcat(newname,under);
   strcat(newname,varName);
@@ -1025,7 +1030,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       ast_compile(t->u.def.block,NULL,NULL);
       closeScope();
       free(temp);
-      LLVMBuildRet(Builder,constantInt(0));
+      LLVMBuildRet(Builder,constant32Int(0));
       LLVMPositionBuilderAtEnd(Builder,mainBlock);
     }
     else 
@@ -1059,7 +1064,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       func = prevFunc;
 
       //Remove after we make return
-      LLVMBuildRet(Builder,constantInt(0));
+      LLVMBuildRet(Builder,constant32Int(0));
 
       LLVMPositionBuilderAtEnd(Builder,prev);
     }
@@ -1081,11 +1086,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
   case NUMBER:
   {
-    return constantInt(t->u.number.num);
+    return constant32Int(t->u.number.num);
   }
   case CONSTANT:
-    return NULL;
-
+  {
+    return constant8Int(t->u.constant.ch);
+  }
   case VAR:
   {
     ast_compile(t->u.block.left,NULL,NULL);
@@ -1101,10 +1107,53 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     char* newname = makeNewName(currentLLVMFunctions->name,t->u.idseq.id);
     newVariable(t->u.idseq.id, t->u.idseq.t);
 
+    LLVMValueRef global = NULL;
+
     // Change Type
-    LLVMValueRef global =  LLVMAddGlobal(mod,LLVMInt32Type(),newname);
+    if(t->u.idseq.t == typeInteger)
+    {
+      global=  LLVMAddGlobal(mod,LLVMInt32Type(),newname);
+      LLVMSetInitializer(global,constant32Int(0));
+    }
+    else if(t->u.idseq.t == typeChar)
+    {
+      global =  LLVMAddGlobal(mod,LLVMInt8Type(),newname);
+      LLVMSetInitializer(global,constant8Int(0));
+    }
+    else
+    {
+      LLVMTypeRef arrayType = NULL;
+      LLVMTypeRef initialize = NULL;
+      if(t->u.idseq.t->refType == typeInteger)
+      {
+        arrayType = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+        LLVMValueRef* inits = malloc(sizeof(LLVMInt32Type()) * t->u.idseq.t->size);
+        for(int i=0;i < t->u.idseq.t->size;i++)
+        {
+          inits[i] = constant32Int(0);
+        }
+        initialize = LLVMConstArray(LLVMInt32Type(),inits,t->u.idseq.t->size);
+      }
+      else if(t->u.idseq.t->refType == typeChar)
+      {
+        arrayType = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
+
+        LLVMValueRef* inits = malloc(sizeof(LLVMInt8Type()) * t->u.idseq.t->size);
+        for(int i=0;i < t->u.idseq.t->size;i++)
+        {
+          inits[i] = constant8Int(0);
+        }
+
+        initialize = LLVMConstArray(LLVMInt8Type(),inits,t->u.idseq.t->size);       
+      }
+      else
+      {
+        error("Internal error ast.c 1136 line");
+      }      
+      global =  LLVMAddGlobal(mod,arrayType,newname);
+      LLVMSetInitializer(global,initialize);
+    }
     LLVMSetLinkage(global,LLVMPrivateLinkage);
-    LLVMSetInitializer(global,constantInt(0));
     ast_compile(t->u.idseq.right,NULL,NULL);
     return NULL;
   }
@@ -1201,7 +1250,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case UMIN:
   {    
-    LLVMValueRef left = constantInt(-1);
+    LLVMValueRef left = constant32Int(-1);
     LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL);
     return LLVMBuildMul(Builder,left,right,"multtemp");
   }
@@ -1434,7 +1483,7 @@ void ast_llvm (ast t)
 
   LLVMValueRef x = ast_compile(t, NULL, NULL);
 
-  LLVMBuildRet(Builder,constantInt(0));
+  LLVMBuildRet(Builder,constant32Int(0));
 
   printf("%s\n",LLVMPrintModuleToString(mod));
 
