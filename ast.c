@@ -559,6 +559,10 @@ void ast_sem(ast t)
     else
     {
       arraySize += t->u.array.num;
+      if(arraySize==0)
+      {
+        error("First Dimension zero");
+      }
     }
     currentDims++;
     ast_sem(t->u.array.right);
@@ -1170,16 +1174,35 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     }
     return LLVMBuildLoad(Builder,getGlobal,"tempLoad");
   }
+  // Check if numbers returned need fixing
   case ARRAYL:
   {
     if(!assignment)
     {
       LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
+      if(t->u.arrayl.left != NULL && t->u.arrayl.left->k != ID)
+      {
+        LLVMValueRef newNext = NULL;
+        if(prevArray != NULL)
+        {
+          newNext = LLVMBuildMul(Builder,value,prevArray,"newSize");
+        }
+        else
+        {
+          newNext = value;
+        }
+        assignment = 1;
+        return ast_compile(t->u.arrayl.left,NULL,NULL,newNext);
+      }
       assignment = 1;
       LLVMValueRef variable = ast_compile(t->u.arrayl.left,NULL,NULL,NULL);
       assignment = 0;
       LLVMValueRef* indices = malloc(sizeof(LLVMValueRef)*2);
       indices[0] = constant32Int(0);
+      if(prevArray != NULL)
+      {
+        value = LLVMBuildMul(Builder,value,prevArray,"finalSize");
+      }
       indices[1] = value;
       LLVMValueRef arrayElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
       return LLVMBuildLoad(Builder,arrayElem,"tempLoad");
@@ -1207,9 +1230,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     indices[0] = constant32Int(0);
     if(prevArray != NULL)
     {
-      printf("helo\n");
       value = LLVMBuildMul(Builder,value,prevArray,"finalSize");
-      printf("%d",value);
     }
     indices[1] = value;
     return  LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
