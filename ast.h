@@ -158,7 +158,7 @@ ast ast_exit();
 
 int ast_run(ast t);
 void ast_sem(ast t);
-LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock);
+LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock, LLVMValueRef prevArray);
 void ast_llvm(ast t);
 
 #endif
