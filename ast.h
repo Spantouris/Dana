@@ -143,7 +143,7 @@ ast ast_arrayl(ast l,ast r);
 ast ast_id(idSt s);
 
 ast ast_seq(ast l, ast r);
-ast ast_var(ast l, ast r);
+ast ast_var(ast l, ast r,int line);
 ast ast_type(Type t,ast r);
 ast ast_idseq(idSt s,ast r);
 ast ast_array(int n,ast r);

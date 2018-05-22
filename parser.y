@@ -131,7 +131,7 @@ fpar:
 ;
 
 fpar-def:
-	mulId "as" fpar-type		{$$ = ast_var($1,$3);}
+	mulId "as" fpar-type		{$$ = ast_var($1,$3,$2);}
 ;
 
 mulId:
@@ -174,7 +174,7 @@ func-decl:
 ;
 
 var-def:
-	"var" mulId "is" type 	{$$ = ast_var($2,$4);}
+	"var" mulId "is" type 	{$$ = ast_var($2,$4,$1);}
 ;
 
 stmt:

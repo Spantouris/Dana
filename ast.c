@@ -173,9 +173,9 @@ ast ast_seq( ast l, ast r)
   return ast_make(SEQ,NULL,'\0','\0',0,l,r,0);
 }
 
-ast ast_var( ast l, ast r)
+ast ast_var( ast l, ast r,int line)
 {
-	return ast_make(VAR,NULL,'\0','\0',0,l,r,0);
+	return ast_make(VAR,NULL,'\0','\0',0,l,r,line);
 }
 
 ast ast_idseq(idSt s,ast r)
@@ -545,6 +545,7 @@ void ast_sem(ast t)
   case CONSTANT:
     return;
   case VAR:
+    linecount = t->linenumber;
     ast_sem(t->u.block.right);
     ast_sem(t->u.block.left);
     arraySize = 0;
@@ -554,6 +555,10 @@ void ast_sem(ast t)
   case ARRAY:
     if(arraySize != 0)
     {
+      if(t->u.array.num==0)
+      {
+        error("Zero Dimension");
+      }
       arraySize *= t->u.array.num;
     }
     else
