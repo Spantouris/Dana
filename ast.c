@@ -1172,16 +1172,22 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case ARRAYL:
   {
+    LLVMValueRef global = ast_compile(t->u.arrayl.left,NULL,NULL);
+    LLVMValueRef* indices = malloc(sizeof(LLVMInt32Type())*2);
+    indices[0] = constant32Int(0);
+    indices[1] = constant32Int(t->u.arrayl.right->u.number.num);
+  
+    // LLVMBuildLoad(Builder,getElement,"tempLoad");
     // ast_compile(t->u.arrayl.right,NULL,NULL);
-    return NULL;
+    return LLVMBuildInBoundsGEP(Builder,global,indices,2,"loadarray");
   }
   case ASSI:
   {
-    LLVMValueRef test = ast_compile(t->u.block.right,NULL,NULL);
+    LLVMValueRef value = ast_compile(t->u.block.right,NULL,NULL);
     assignment = 1;
     LLVMValueRef var = ast_compile(t->u.block.left,NULL,NULL);
     assignment = 0;
-    return LLVMBuildStore(Builder,test,var);
+    return LLVMBuildStore(Builder,value,var);
   }
   case PLUS:
   {
