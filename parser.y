@@ -305,5 +305,6 @@ int main(int argc, char *argv[])
 	ast_llvm(t);
 	//ast_run(t);
 	destroySymbolTable();
+	printf("LLVM was successful.\n");
 	return 0;
 }

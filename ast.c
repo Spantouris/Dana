@@ -5,13 +5,6 @@
 #include "symbol.h"
 #include "error.h"
 
-#include <llvm-c/Core.h>
-#include <llvm-c/ExecutionEngine.h>
-#include <llvm-c/Target.h>
-#include <llvm-c/Analysis.h>
-#include <llvm-c/BitWriter.h>
-
-
 static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int line) {
   ast p;
   if ((p = malloc(sizeof(struct ast_node))) == NULL)
@@ -414,6 +407,8 @@ Func currentFunctions = NULL;
 SymbolEntry *currentParameter = NULL;
 SymbolEntry *lastParameter = NULL;
 
+nDims currentSizeDimensions = NULL;
+
 int linecount = 0;
 int loopnumber = 0;
 
@@ -451,7 +446,7 @@ void ast_sem(ast t)
     if(currentScope==NULL)
     {
       openScope();
-      printf("Def: %s with nesting: %d and type: %d\n",t->u.def.s,currentScope->nestingLevel,t->u.def.t);
+      printf("Def: %s with nesting: %d\n",t->u.def.s,currentScope->nestingLevel);
       Func f = malloc(sizeof(struct functions));
       f->e = NULL;
       f->prev = currentFunctions;
@@ -467,7 +462,7 @@ void ast_sem(ast t)
     {
       SymbolEntry *e = newFunction(t->u.def.s);
       openScope();
-      printf("Def: %s with nesting: %d and type: %d\n",t->u.def.s,currentScope->nestingLevel,t->u.def.t);
+      printf("Def: %s with nesting: %d\n",t->u.def.s,currentScope->nestingLevel);
       Func f = malloc(sizeof(struct functions));
       f->e = e;
       f->prev = currentFunctions;
@@ -494,7 +489,7 @@ void ast_sem(ast t)
     SymbolEntry *e = newFunction(t->u.decl.id);
     forwardFunction(e);
     openScope();
-    printf("Decl: %s with nesting: %d and type: %d\n",t->u.decl.id,currentScope->nestingLevel,t->u.decl.t);
+    printf("Decl: %s with nesting: %d\n",t->u.decl.id,currentScope->nestingLevel);
     Func f = malloc(sizeof(struct functions));
     f->e = e;
     f->prev = currentFunctions;
@@ -545,6 +540,7 @@ void ast_sem(ast t)
   case CONSTANT:
     return;
   case VAR:
+  {
     linecount = t->linenumber;
     ast_sem(t->u.block.right);
     ast_sem(t->u.block.left);
@@ -552,9 +548,21 @@ void ast_sem(ast t)
     ref = 0;
     currentDims = 0;
     return;
+  }    
   case ARRAY:
     if(arraySize != 0)
     {
+      //Added the size to the dims
+      nDims temp = malloc(sizeof(struct number_dims));
+      temp->size= t->u.array.num;
+      temp->prev=currentSizeDimensions;
+      nDims mul = currentSizeDimensions;
+      while(mul!=NULL)
+      {
+        mul->size *=t->u.array.num;
+        mul=mul->prev;
+      }
+      currentSizeDimensions=temp;
       if(t->u.array.num==0)
       {
         error("Zero Dimension");
@@ -563,6 +571,10 @@ void ast_sem(ast t)
     }
     else
     {
+      //Create the dims
+      currentSizeDimensions = malloc(sizeof(struct number_dims));
+      currentSizeDimensions->size= t->u.array.num;
+      currentSizeDimensions->prev=NULL;
       arraySize += t->u.array.num;
       if(arraySize==0)
       {
@@ -579,6 +591,7 @@ void ast_sem(ast t)
       ref=1;
       tid = typeArray(arraySize,t->u.type.t);
       tid->dimensions = currentDims;
+      tid->size_dims = currentSizeDimensions;
     }else{
       tid = t->u.type.t;
     }
@@ -861,7 +874,7 @@ void ast_sem(ast t)
     linecount = t->u.block.left->linenumber;
     if(currentParameter!=NULL)
     {
-      printf("%d\n", currentParameter->u.eParameter.type);
+      // printf("%d\n", currentParameter->u.eParameter.type);
       if(currentParameter == lastParameter && t->u.block.right!=NULL)
       {
           error("Different number of parameters");
@@ -878,7 +891,7 @@ void ast_sem(ast t)
     t->u.funccall.t = e->u.eFunction.resultType;
     currentParameter = e->u.eFunction.firstArgument;
     lastParameter = e->u.eFunction.lastArgument;
-    printf("Func Call with name %s and type %d\n",t->u.funccall.s,t->u.funccall.t);
+    printf("Func Call with name %s\n",t->u.funccall.s);
     ast_sem(t->u.funccall.fpar);
     return;
   }
@@ -930,621 +943,4 @@ void ast_sem(ast t)
     return;
   }
   }
-}
-
-typedef union{
-  int i;
-  char c;
-} type;
-
-typedef struct function_refs
-{
-  LLVMValueRef functionRef;
-  char* name;
-  struct function_refs * prev;
-  type vars[0];
-} *FuncRef;
-
-FuncRef currentFuncRef = NULL,headFuncRef = NULL;
-
-
-LLVMValueRef constant32Int(int n)
-{
-  return LLVMConstInt(LLVMInt32Type(),n,true);
-}
-
-LLVMValueRef constant8Int(int n)
-{
-  return LLVMConstInt(LLVMInt8Type(),n,true);
-}
-
-char* makeNewName(char* funcName,char* varName)
-{
-  char * newname = malloc(sizeof(strlen(funcName)+strlen(varName)+2));
-  newname[0]='\0';
-  const char * under = "_";
-  strcat(newname,funcName);
-  strcat(newname,under);
-  strcat(newname,varName);
-  return newname;
-}
-
-LLVMModuleRef mod = NULL;
-LLVMPassManagerRef fpm = NULL;
-LLVMBuilderRef Builder = NULL;
-LLVMBasicBlockRef mainBlock = NULL;
-LLVMValueRef func = NULL;
-
-typedef struct LLVMfunctions
-{
-  unsigned int nestingLevel;
-  char* name;
-  struct functions *prev;
-}*LLVMFunc;
-LLVMFunc currentLLVMFunctions = NULL;
-// SymbolEntry *currentParameter = NULL;
-// SymbolEntry *lastParameter = NULL;
-
-typedef struct loopsLLVM
-{
-  char* id;
-  LLVMBasicBlockRef loopblock;
-  LLVMBasicBlockRef afterblock;
-  struct loops *next;
-}*LoopLLVM;
-
-int assignment = 0;
-
-LoopLLVM currentLLVMLoops = NULL;
-
-LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock, LLVMValueRef prevArray)
-{
-  if (t==NULL){
-    return;
-  }
-  switch (t->k){
-  case SEQ:
-  {
-    ast_compile(t->u.block.left,NULL,NULL,NULL);
-    ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return;
-  }
-  case HEADER:
-  {
-    return;
-  }
-  case DEF:
-  {
-    if (currentLLVMFunctions == NULL)
-    {
-      LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
-
-      func = LLVMAddFunction(mod,t->u.def.s,ret);
-
-      LLVMBuildCall(Builder,func,NULL,0,"FirstCall");
-
-      LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
-
-      LLVMPositionBuilderAtEnd(Builder,BB);
-      
-      LLVMFunc temp = malloc(sizeof(struct LLVMfunctions));
-      temp->name = t->u.def.s;
-      temp->prev = NULL;
-      temp->nestingLevel = 1;
-
-      currentLLVMFunctions = temp;
-
-      openScope();
-      ast_compile(t->u.def.local,NULL,NULL,NULL);
-      ast_compile(t->u.def.block,NULL,NULL,NULL);
-      closeScope();
-      free(temp);
-      LLVMBuildRet(Builder,constant32Int(0));
-      LLVMPositionBuilderAtEnd(Builder,mainBlock);
-    }
-    else 
-    {
-      LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
-
-      LLVMValueRef prevFunc = func;
-
-      func = LLVMAddFunction(mod,t->u.def.s,ret);
-      LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
-
-      LLVMBasicBlockRef prev = LLVMGetInsertBlock(Builder);
-
-      LLVMPositionBuilderAtEnd(Builder,BB);
-      
-      LLVMFunc temp = malloc(sizeof(struct LLVMfunctions));
-      temp->name = t->u.def.s;
-      temp->nestingLevel = currentScope->nestingLevel + 1;
-      temp->prev = currentLLVMFunctions;
-      currentLLVMFunctions = temp;
-
-      openScope();
-      // ast_compile(t->u.def.header,NULL,NULL);
-      ast_compile(t->u.def.local,NULL,NULL,NULL);
-      ast_compile(t->u.def.block,NULL,NULL,NULL);
-      closeScope();
-
-      currentLLVMFunctions = currentLLVMFunctions->prev;
-      free(temp);
-
-      func = prevFunc;
-
-      //Remove after we make return
-      LLVMBuildRet(Builder,constant32Int(0));
-
-      LLVMPositionBuilderAtEnd(Builder,prev);
-    }
-
-    return;
-  }
-  case DECL:
-  {
-    //Implement
-    return NULL;
-  }
-  case FPAR:
-    return NULL;
-
-  case FTYPE:
-    return NULL;
-
-  case NUMBER:
-  {
-    return constant32Int(t->u.number.num);
-  }
-  case CONSTANT:
-  {
-    return constant8Int(t->u.constant.ch);
-  }
-  case VAR:
-  {
-    ast_compile(t->u.block.left,NULL,NULL,NULL);
-    return NULL;
-  }  
-  case ARRAY:
-    return NULL;
-  case TYPE:
-    return NULL;
-  case IDSEQ:
-  {
-    char* newname = makeNewName(currentLLVMFunctions->name,t->u.idseq.id);
-    newVariable(t->u.idseq.id, t->u.idseq.t);
-
-    LLVMValueRef global = NULL;
-
-    // Change Type
-    if(t->u.idseq.t == typeInteger)
-    {
-      global=  LLVMAddGlobal(mod,LLVMInt32Type(),newname);
-      LLVMSetInitializer(global,constant32Int(0));
-    }
-    else if(t->u.idseq.t == typeChar)
-    {
-      global =  LLVMAddGlobal(mod,LLVMInt8Type(),newname);
-      LLVMSetInitializer(global,constant8Int(0));
-    }
-    else
-    {
-      LLVMTypeRef arrayType = NULL;
-      LLVMTypeRef initialize = NULL;
-      if(t->u.idseq.t->refType == typeInteger)
-      {
-        arrayType = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
-        LLVMValueRef* inits = malloc(sizeof(LLVMInt32Type()) * t->u.idseq.t->size);
-        for(int i=0;i < t->u.idseq.t->size;i++)
-        {
-          inits[i] = constant32Int(0);
-        }
-        initialize = LLVMConstArray(LLVMInt32Type(),inits,t->u.idseq.t->size);
-      }
-      else if(t->u.idseq.t->refType == typeChar)
-      {
-        arrayType = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
-
-        LLVMValueRef* inits = malloc(sizeof(LLVMInt8Type()) * t->u.idseq.t->size);
-        for(int i=0;i < t->u.idseq.t->size;i++)
-        {
-          inits[i] = constant8Int(0);
-        }
-
-        initialize = LLVMConstArray(LLVMInt8Type(),inits,t->u.idseq.t->size);       
-      }
-      else
-      {
-        error("Internal error ast.c 1136 line");
-      }      
-      global =  LLVMAddGlobal(mod,arrayType,newname);
-      LLVMSetInitializer(global,initialize);
-    }
-    LLVMSetLinkage(global,LLVMPrivateLinkage);
-    ast_compile(t->u.idseq.right,NULL,NULL,NULL);
-    return NULL;
-  }
-  case ID:
-  {
-    SymbolEntry *e = lookup(t->u.identifier.id);
-    LLVMFunc tempFunc = currentLLVMFunctions;
-    while(tempFunc->nestingLevel!=e->nestingLevel)
-    {
-      tempFunc=tempFunc->prev;
-    }
-    char* newname = makeNewName(tempFunc->name,t->u.identifier.id);  
-    LLVMValueRef getGlobal = LLVMGetNamedGlobal(mod,newname);
-    if(assignment)
-    {
-      return getGlobal;
-    }
-    return LLVMBuildLoad(Builder,getGlobal,"tempLoad");
-  }
-  // Check if numbers returned need fixing
-  case ARRAYL:
-  {
-    if(!assignment)
-    {
-      LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
-      if(t->u.arrayl.left != NULL && t->u.arrayl.left->k != ID)
-      {
-        LLVMValueRef newNext = NULL;
-        if(prevArray != NULL)
-        {
-          newNext = LLVMBuildMul(Builder,value,prevArray,"newSize");
-        }
-        else
-        {
-          newNext = value;
-        }
-        assignment = 1;
-        return ast_compile(t->u.arrayl.left,NULL,NULL,newNext);
-      }
-      assignment = 1;
-      LLVMValueRef variable = ast_compile(t->u.arrayl.left,NULL,NULL,NULL);
-      assignment = 0;
-      LLVMValueRef* indices = malloc(sizeof(LLVMValueRef)*2);
-      indices[0] = constant32Int(0);
-      if(prevArray != NULL)
-      {
-        value = LLVMBuildMul(Builder,value,prevArray,"finalSize");
-      }
-      indices[1] = value;
-      LLVMValueRef arrayElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
-      return LLVMBuildLoad(Builder,arrayElem,"tempLoad");
-    }
-    assignment = 0;
-    LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
-    if(t->u.arrayl.left != NULL && t->u.arrayl.left->k != ID)
-    {
-      LLVMValueRef newNext = NULL;
-      if(prevArray != NULL)
-      {
-        newNext = LLVMBuildMul(Builder,value,prevArray,"newSize");
-      }
-      else
-      {
-        newNext = value;
-      }
-      assignment = 1;
-      return ast_compile(t->u.arrayl.left,NULL,NULL,newNext);
-    }
-    assignment = 1;
-    LLVMValueRef variable = ast_compile(t->u.arrayl.left,NULL,NULL,NULL);
-    
-    LLVMValueRef* indices = malloc(sizeof(LLVMValueRef)*2);
-    indices[0] = constant32Int(0);
-    if(prevArray != NULL)
-    {
-      value = LLVMBuildMul(Builder,value,prevArray,"finalSize");
-    }
-    indices[1] = value;
-    return  LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
-  }
-  case ASSI:
-  {
-    assignment = 0;
-    LLVMValueRef value = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    assignment = 1;
-    LLVMValueRef var = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    assignment = 0;
-    return LLVMBuildStore(Builder,value,var);
-  }
-  case PLUS:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildAdd(Builder,left,right,"addtemp");
-  }
-  case MINUS:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildSub(Builder,left,right,"subtemp");
-  }
-  case DIV:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildUDiv(Builder,left,right,"divtemp");
-  }
-  case MULT:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildMul(Builder,left,right,"multtemp");
-  }
-  case MOD:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildURem(Builder,left,right,"modtemp");
-  }
-  case EQ:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntEQ, left,right, "condtemp");
-  }
-  case LT:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntULT, left,right, "condtemp");
-  }
-  case GT:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntUGT, left,right, "condtemp");
-  }
-  case GE:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntUGE, left,right, "condtemp");
-  }
-  case LE:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntULE, left,right, "condtemp");
-  }
-  case NE:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntNE, left,right, "condtemp");
-  }
-  case UMIN:
-  {    
-    LLVMValueRef left = constant32Int(-1);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildMul(Builder,left,right,"multtemp");
-  }
-  case UPL:
-  {
-    return ast_compile(t->u.block.right,NULL,NULL,NULL);
-  }
-  case IF:
-  {
-    LLVMValueRef cond = ast_compile(t->u.uif.cond,NULL,NULL,NULL);
-    LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"ifcond");  
-    if(t->u.uif.elseif != NULL)
-    {
-        LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"elseifcond"); 
-        LLVMBasicBlockRef BB3 = LLVMAppendBasicBlock(func,"aftercond");         
-        LLVMValueRef ifstate = LLVMBuildCondBr(Builder,cond,BB1,BB2);   
-        LLVMPositionBuilderAtEnd(Builder,BB1);
-        LLVMValueRef block = ast_compile(t->u.uif.block,NULL,NULL,NULL);
-        LLVMBuildBr(Builder,BB3);
-        LLVMPositionBuilderAtEnd(Builder,BB2);
-        if(t->u.uif.elseb != NULL)
-        {
-            LLVMBasicBlockRef BB4 = LLVMAppendBasicBlock(func,"elsecond");
-            LLVMValueRef elseif = ast_compile(t->u.uif.elseif,BB3,BB4,NULL);
-            LLVMPositionBuilderAtEnd(Builder,BB4);
-            LLVMValueRef elseb = ast_compile(t->u.uif.elseb,NULL,NULL,NULL);
-            LLVMBuildBr(Builder,BB3);
-            LLVMPositionBuilderAtEnd(Builder,BB3);
-        }
-        else
-        {
-          LLVMValueRef elseif = ast_compile(t->u.uif.elseif,BB3,NULL,NULL);
-          LLVMPositionBuilderAtEnd(Builder,BB3);
-        }
-    }
-    else if(t->u.uif.elseb != NULL)
-    {
-      LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"elsecond");
-      LLVMBasicBlockRef BB3 = LLVMAppendBasicBlock(func,"aftercond");    
-      LLVMValueRef ifstate = LLVMBuildCondBr(Builder,cond,BB1,BB2);
-      LLVMPositionBuilderAtEnd(Builder,BB1);
-      LLVMValueRef block = ast_compile(t->u.uif.block,NULL,NULL,NULL);
-      LLVMBuildBr(Builder,BB3);
-      LLVMPositionBuilderAtEnd(Builder,BB2);
-      LLVMValueRef elseb = ast_compile(t->u.uif.elseb,NULL,NULL,NULL);
-      LLVMBuildBr(Builder,BB3);
-      LLVMPositionBuilderAtEnd(Builder,BB3);
-    }
-    else
-    {
-      LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"aftercond");          
-      LLVMValueRef ifstate = LLVMBuildCondBr(Builder,cond,BB1,BB2);    
-      LLVMPositionBuilderAtEnd(Builder,BB1);
-      LLVMValueRef block = ast_compile(t->u.uif.block,NULL,NULL,NULL);
-      LLVMBuildBr(Builder,BB2);
-      LLVMPositionBuilderAtEnd(Builder,BB2);
-    }
-    return NULL;
-  }
-  case ELIF:
-  {
-    LLVMValueRef cond = ast_compile(t->u.elif.cond,NULL,NULL,NULL);
-    LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"elifcond");    
-    if(t->u.elif.next != NULL)
-    {
-        LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"nextelifcond"); 
-        LLVMValueRef elifstate = LLVMBuildCondBr(Builder,cond,BB1,BB2);
-        LLVMPositionBuilderAtEnd(Builder,BB1);
-        LLVMValueRef block = ast_compile(t->u.elif.block,NULL,NULL,NULL);
-        LLVMBuildBr(Builder,afterBlock);
-        LLVMPositionBuilderAtEnd(Builder,BB2);
-        LLVMValueRef next = ast_compile(t->u.elif.next,afterBlock,elseBlock,NULL);
-    }
-    else
-    {
-      if(elseBlock != NULL)
-      {
-        LLVMValueRef elifstate = LLVMBuildCondBr(Builder,cond,BB1,elseBlock);
-        LLVMPositionBuilderAtEnd(Builder,BB1);
-        LLVMValueRef block = ast_compile(t->u.elif.block,NULL,NULL,NULL);
-        LLVMBuildBr(Builder,afterBlock);
-      }
-    }
-    return NULL;    
-  }
-  case LOOP:
-  {
-    LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"loopblock"); 
-    LLVMBuildBr(Builder,BB1);
-
-    LLVMPositionBuilderAtEnd(Builder,BB1);
-    LLVMBasicBlockRef BB2 = LLVMAppendBasicBlock(func,"afterloop");
-
-    LoopLLVM temp = malloc(sizeof(struct loopsLLVM));  
-    temp->loopblock = BB1;
-    temp->afterblock = BB2;
-    temp->next = currentLLVMLoops;
-    if (t->u.loop.id != NULL)
-    {
-      temp->id=t->u.loop.id;
-    }
-    currentLLVMLoops = temp;    
-    LLVMValueRef block = ast_compile(t->u.loop.block,NULL,NULL,NULL);
-    currentLLVMLoops = currentLLVMLoops->next;
-    free(temp);
-
-    LLVMBuildBr(Builder,BB1);
-    LLVMPositionBuilderAtEnd(Builder,BB2); 
-    return NULL;
-  }
-  case BREAK:
-  {
-    LoopLLVM te = currentLLVMLoops;
-    while (te!=NULL && t->u.ubreak.st != NULL)
-    {
-      if (te->id==NULL)
-      {
-        te=te->next;
-      }
-      else if(strcmp(te->id,t->u.ubreak.st)!=0)
-      {        
-        te=te->next;
-      }
-      else
-      {
-        LLVMBuildBr(Builder,te->afterblock);
-        return NULL;
-      }
-    }
-    LLVMBuildBr(Builder,currentLLVMLoops->afterblock);    
-    return NULL;
-  }
-  case CONTINUE:
-  {
-    LoopLLVM te = currentLLVMLoops;
-    while (te!=NULL && t->u.ucontinue.st != NULL)
-    {
-      if (te->id==NULL)
-      {
-        te=te->next;
-      }
-      else if(strcmp(te->id,t->u.ucontinue.st)!=0)
-      {        
-        te=te->next;
-      }
-      else
-      {
-        LLVMBuildBr(Builder,te->loopblock);
-        return NULL;
-      }
-    }
-    LLVMBuildBr(Builder,currentLLVMLoops->loopblock);    
-    return NULL;
-  }
-  case AND:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildAnd(Builder, left, right, "andtemp");
-  }
-  case OR:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildOr(Builder, left, right, "ortemp");
-  }
-  // LEFT TO TEST 
-  case LOR:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildOr(Builder, left, right, "lortemp");
-  }
-  case LAND:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL);
-    return LLVMBuildAnd(Builder, left, right, "landtemp");
-  }
-  case LNOT:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    return LLVMBuildNot(Builder, left, "lnottemp");
-  }
-  case NOT:
-  {
-    LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL);
-    return LLVMBuildNot(Builder, left, "nottemp");
-  }
-  case EXIT:
-    return NULL;
-  case KOMMA:
-    return NULL;
-  case FUNCCALL:
-    return NULL;
-  case PROCCALL:
-    return NULL;
-  case STRING:
-    return NULL;
-  case RETURN:
-    return NULL;
-  }
-}
-
-void ast_llvm (ast t)
-{
-  printf("---------LLVM---------\n\n");
-  mod = LLVMModuleCreateWithName("zds");
-  fpm = LLVMCreateFunctionPassManagerForModule(mod);
-
-  LLVMInitializeFunctionPassManager(fpm);
-
-  LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
-
-  func = LLVMAddFunction(mod,"main",ret);
-
-  mainBlock = LLVMAppendBasicBlock(func,"entry");
-
-  Builder = LLVMCreateBuilder();
-
-  LLVMPositionBuilderAtEnd(Builder,mainBlock);
-
-  LLVMValueRef x = ast_compile(t,NULL,NULL,NULL);
-
-  LLVMBuildRet(Builder,constant32Int(0));
-
-  printf("%s\n",LLVMPrintModuleToString(mod));
-
-  return;
 }

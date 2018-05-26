@@ -18,7 +18,7 @@ parser.h parser.c: parser.y
 *.o: *.c
 	$(CC) $(CFLAGS) -c $<
 
-zds: lexer.o parser.o stack.o ast.o error.o general.o symbol.o
+zds: lexer.o parser.o stack.o ast.o error.o general.o symbol.o llvm.o
 	$(CXX) $^ $(LDFLAGS) -o zds -lfl
 
 clean:

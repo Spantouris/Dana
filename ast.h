@@ -19,6 +19,12 @@ typedef struct id_val
 	int ln;
 } *idSt;
 
+typedef struct listOfRefs
+{
+  LLVMValueRef value;
+  struct listOfRefs* prev;
+}*loRefs;
+
 typedef struct ast_node
 {
 	Command k;
@@ -156,9 +162,10 @@ ast ast_elif(ast cond,ast block, ast nexts,int line);
 ast ast_assign (ast l, ast r,int line);
 ast ast_exit();
 
+SymbolEntry * lookup(char * s);
 int ast_run(ast t);
 void ast_sem(ast t);
-LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock, LLVMValueRef prevArray);
+LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock, loRefs prevArray);
 void ast_llvm(ast t);
 
 #endif

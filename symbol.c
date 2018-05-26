@@ -311,6 +311,8 @@ SymbolEntry * newConstant (const char * name, Type type, ...)
                 strcpy(buffer, "\"");
                 strAppendString(buffer, value.vString);
                 strcat(buffer, "\"");
+            default:
+                break;
         }
         e = newEntry(buffer);
     }
@@ -336,6 +338,8 @@ SymbolEntry * newConstant (const char * name, Type type, ...)
                 break;
             case TYPE_ARRAY:
                 e->u.eConstant.value.vString = value.vString;
+            default:
+                break;
         }
     }
     return e;
@@ -602,6 +606,8 @@ void destroyType (Type type)
                 destroyType(type->refType);
                 delete(type);
             }
+        default:
+            break;
     }
 }
 
@@ -637,6 +643,8 @@ bool equalType (Type type1, Type type2)
         case TYPE_IARRAY:
         case TYPE_POINTER:
             return equalType(type1->refType, type2->refType);
+        default:
+            break;
     }
     return true;
 }

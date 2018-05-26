@@ -1,10 +1,10 @@
 def hello
 	var x y is int
 	var w is int[4]
-	var w3 is int[4][11][1]
+	var w3 is int[4][11][2]
 	var w2 is byte[4][20]
 	var z is byte
-	def hello3
+	def hello3: w as int[][10][21]
 		var x is int
 
 		def hello2
@@ -20,7 +20,8 @@ def hello
 	y := 34232 % 30000
 	y := 5 - (-5)
 	y := 5 + x
-	w3[2][3][w[4]] := 5 + w[w[2]] + x + w3[1][1][2]
+	w3[2][3][w[4]] := 5 + w[w[2]] + x + w3[1][10][1]
+	w3[3][9][2] := 23
 	z := 'a'
 	if x+4=y: 
 		x:=4
