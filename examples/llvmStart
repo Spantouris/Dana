@@ -3,6 +3,7 @@ def hello
 	var w is int[4]
 	var w3 is int[4][11][2]
 	var w2 is byte[4][20]
+	var w4 is byte[4]
 	var z is byte
 	def hello3: w as int[][10][21]
 		var x is int
@@ -22,7 +23,10 @@ def hello
 	y := 5 + x
 	w3[2][3][w[4]] := 5 + w[w[2]] + x + w3[1][10][1]
 	w3[3][9][2] := 23
+	z := 'w'
 	z := 'a'
+	if false:
+		y:=9
 	if x+4=y: 
 		x:=4
 		loop:

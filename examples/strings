@@ -3,4 +3,4 @@ def test
 	def hi is int
 		return : 5
 	x := hi()
-	"Haha" := 5
+	"Haha"[2] := 5

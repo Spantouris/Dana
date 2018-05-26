@@ -21,6 +21,11 @@ LLVMValueRef constant8Int(int n)
   return LLVMConstInt(LLVMInt8Type(),n,true);
 }
 
+LLVMValueRef constant1Int(int n)
+{
+  return LLVMConstInt(LLVMInt1Type(),n,true);
+}
+
 char* makeNewName(char* funcName,char* varName)
 {
   char * newname = malloc(sizeof(strlen(funcName)+strlen(varName)+2));
@@ -103,6 +108,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     }
     else 
     {
+      //Make right return type
       LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
 
       LLVMValueRef prevFunc = func;
@@ -139,7 +145,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
     return NULL;
   }
-  //Implement
+  //Implement below funcs and strings in sem
   case DECL:
   {
     return NULL;
@@ -170,6 +176,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case CONSTANT:
   {
+    if(t->u.constant.t == typeBoolean)
+    {
+      return constant1Int(t->u.constant.ch);
+    }
     return constant8Int(t->u.constant.ch);
   }
   case VAR:
@@ -251,6 +261,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case ARRAYL:
   {
     int startedAssi = assignment;
+    printf("assignment: %d\n",assignment);
     assignment = 0;
     LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
     if(t->u.arrayl.left != NULL && t->u.arrayl.left->k != ID)
@@ -259,7 +270,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       newNext = malloc(sizeof(struct listOfRefs));
       newNext->value = value;
       newNext->prev=prevArray;
-      assignment = 1;
+      if(startedAssi == 1)
+      {
+        assignment = 1;
+      }
       return ast_compile(t->u.arrayl.left,NULL,NULL,newNext);
     }
     if(prevArray!=NULL)

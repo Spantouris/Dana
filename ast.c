@@ -535,10 +535,6 @@ void ast_sem(ast t)
       }
     }
     return;
-  case NUMBER:
-    return;
-  case CONSTANT:
-    return;
   case VAR:
   {
     linecount = t->linenumber;
@@ -867,8 +863,6 @@ void ast_sem(ast t)
     }
     return;
   }
-  case EXIT:
-    return;
   case KOMMA:{
     ast_sem(t->u.block.left);
     linecount = t->u.block.left->linenumber;
@@ -927,7 +921,13 @@ void ast_sem(ast t)
   {
     // printf("Hello\n");  //Implement
     return;
-  }
+  }  
+  case NUMBER:
+    return;
+  case CONSTANT:
+    return;  
+  case EXIT:
+    return;
   case RETURN:
   {
     ast_sem(t->u.ret.right);
