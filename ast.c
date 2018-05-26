@@ -331,7 +331,7 @@ Type checkMismatch(ast l, ast r, int isCond, const char* msg )
 {
   Type left,right;
   left = getType(l);
-  right = getType(r);
+  right = getType(r);   
   if (equalType(left, typeInteger) && equalType(right, typeInteger))
   {
     if (isCond==1) return typeBoolean;
@@ -421,8 +421,6 @@ void ast_sem(ast t)
   case SEQ:
   {
     ast_sem(t->u.block.left);
-    // if(loopBreak || loopContinue)
-    //   return;
     ast_sem(t->u.block.right);
     return;
   }
@@ -528,10 +526,12 @@ void ast_sem(ast t)
       {
         Type temp = typeArray(arraySize,t->u.ftype.t);
         tid = typeIArray(temp);
-        tid->dimensions = currentDims;
+        tid->dimensions = currentDims+1;
+        tid->size_dims = currentSizeDimensions;
       }else
       {
         tid = typeIArray(t->u.ftype.t);
+        tid->dimensions = 1;
       }
     }
     return;
@@ -540,6 +540,7 @@ void ast_sem(ast t)
     linecount = t->linenumber;
     ast_sem(t->u.block.right);
     ast_sem(t->u.block.left);
+    currentSizeDimensions = NULL;
     arraySize = 0;
     ref = 0;
     currentDims = 0;
@@ -625,7 +626,15 @@ void ast_sem(ast t)
       {
         error("Dimensions mismatch");
       }
-    }else if(currentDims!=0)
+    }
+    else if(e->u.eVariable.type->kind == TYPE_IARRAY)
+    {
+      if(currentDims != e->u.eVariable.type->dimensions)
+      {
+        error("Dimensions mismatch");
+      }
+    }
+    else if(currentDims!=0)
     {
         error("Variable is not an array");
     }
@@ -908,7 +917,14 @@ void ast_sem(ast t)
     ast_sem(t->u.arrayl.left);
     //Me auto edw lunoume to provlima me ta emfoleumena arrays kai me tis metavlites eswterika
     //Prepei na treksoume prwta to left meta na anathesoume to reftype kai meta deksia...
-    t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+    if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
+    {
+      t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;
+    }
+    else
+    {
+      t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+    }
     ast_sem(t->u.arrayl.right);
     Type right = getType(t->u.arrayl.right);
     if (!equalType(right, typeInteger))
@@ -917,17 +933,6 @@ void ast_sem(ast t)
     }
     return;
   }
-  case STRING:
-  {
-    // printf("Hello\n");  //Implement
-    return;
-  }  
-  case NUMBER:
-    return;
-  case CONSTANT:
-    return;  
-  case EXIT:
-    return;
   case RETURN:
   {
     ast_sem(t->u.ret.right);
@@ -942,5 +947,16 @@ void ast_sem(ast t)
     }
     return;
   }
+  case STRING:
+  {
+    // printf("Hello\n");  //Implement
+    return;
+  }  
+  case NUMBER:
+    return;
+  case CONSTANT:
+    return;  
+  case EXIT:
+    return;  
   }
 }

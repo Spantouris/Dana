@@ -261,7 +261,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case ARRAYL:
   {
     int startedAssi = assignment;
-    printf("assignment: %d\n",assignment);
+    // printf("assignment: %d\n",assignment);
     assignment = 0;
     LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
     if(t->u.arrayl.left != NULL && t->u.arrayl.left->k != ID)
