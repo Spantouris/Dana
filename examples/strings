@@ -1,6 +1,11 @@
 def test
 	var x is int
+	var y is byte[5]
+	var z is byte
 	def hi is int
 		return : 5
 	x := hi()
-	"Haha"[2] := 5
+	"Haha"[2] := 'a' # We need to implement it but it doesn't make sense
+	if "Haha"[2] = 'a':	# It makes sense
+		z := 10
+	y := "haha"			# It's legit
