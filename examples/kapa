@@ -1,0 +1,6 @@
+def hello
+	var x is int[10]
+	var y is byte[10]
+	var z is byte
+	z := "ajaj"[2]
+	if true : z:='a'	

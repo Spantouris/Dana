@@ -57,6 +57,7 @@ typedef struct ast_node
 		struct
 		{
 			char* st;
+			Type t;
 		}string,ucontinue,ubreak;
 
 		struct

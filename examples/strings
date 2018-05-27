@@ -7,5 +7,5 @@ def test
 	x := hi()
 	"Haha"[2] := 'a' # We need to implement it but it doesn't make sense
 	if "Haha"[2] = 'a':	# It makes sense
-		z := 10
+		x := 10
 	y := "haha"			# It's legit

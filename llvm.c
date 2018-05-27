@@ -167,7 +167,16 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case PROCCALL:
     return NULL;
   case STRING:
-    return NULL;
+  {
+    LLVMValueRef global = LLVMAddGlobal(mod, LLVMArrayType(LLVMInt8Type(), strlen(t->u.string.st)), "string");
+
+    LLVMSetLinkage(global, LLVMPrivateLinkage);
+    // LLVMSetGlobalConstant(glob, TRUE);
+
+    LLVMSetInitializer(global, LLVMConstString(t->u.string.st,strlen(t->u.string.st),true));
+
+    return global;
+  }
   case RETURN:
     return NULL;
   case NUMBER:
@@ -260,81 +269,93 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case ARRAYL:
   {
-    int startedAssi = assignment;
-    // printf("assignment: %d\n",assignment);
-    assignment = 0;
-    LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
-    if(t->u.arrayl.left != NULL && t->u.arrayl.left->k != ID)
+    if (t->u.arrayl.left->k == STRING)
     {
-      loRefs newNext = NULL;
-      newNext = malloc(sizeof(struct listOfRefs));
-      newNext->value = value;
-      newNext->prev=prevArray;
-      if(startedAssi == 1)
-      {
-        assignment = 1;
-      }
-      return ast_compile(t->u.arrayl.left,NULL,NULL,newNext);
+      LLVMValueRef variable = ast_compile(t->u.arrayl.left,NULL,NULL,NULL);
+      LLVMValueRef* indices = malloc(sizeof(LLVMValueRef)*2);
+      indices[0] = constant32Int(0);
+      indices[1] = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
+      LLVMValueRef stringElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"string_pointer");
+      return LLVMBuildLoad(Builder,stringElem,"string_elem");
     }
-    if(prevArray!=NULL)
+    else
     {
-      loRefs newNext = NULL;
-      newNext = malloc(sizeof(struct listOfRefs));
-      newNext->value = value;
-      newNext->prev=prevArray;
-      prevArray=newNext;      
-    }
-
-    assignment = 1;
-    LLVMValueRef variable = ast_compile(t->u.arrayl.left,NULL,NULL,NULL);
-    if(startedAssi == 0)
-    {
-      assignment=0;
-    }
-
-    LLVMValueRef* indices = malloc(sizeof(LLVMValueRef)*2);
-    indices[0] = constant32Int(0);
-    if(prevArray != NULL)
-    {
-      LLVMValueRef final = NULL;
-      nDims temp = t->u.arrayl.left->u.identifier.t->size_dims;
-      loRefs temp2 = prevArray;
-      temp = t->u.arrayl.left->u.identifier.t->size_dims;
-      nDims newTemp = malloc(sizeof(struct number_dims));
-      newTemp->size=1;
-      newTemp->prev=NULL;
-      while(temp->prev!=NULL)
+      int startedAssi = assignment;
+      // printf("assignment: %d\n",assignment);
+      assignment = 0;
+      LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
+      if(t->u.arrayl.left != NULL && t->u.arrayl.left->k != ID)
       {
-        nDims newTemp2 = malloc(sizeof(struct number_dims));
-        newTemp2->size = temp->size;
-        newTemp2->prev = newTemp;
-        newTemp=newTemp2;
-        temp=temp->prev;
-      }
-      temp = newTemp;
-      while(temp2 != NULL)
-      {
-        LLVMValueRef mul = LLVMBuildMul(Builder,temp2->value,constant32Int(temp->size),"size");
-        if(final==NULL)
+        loRefs newNext = NULL;
+        newNext = malloc(sizeof(struct listOfRefs));
+        newNext->value = value;
+        newNext->prev=prevArray;
+        if(startedAssi == 1)
         {
-          final = mul;
+          assignment = 1;
         }
-        else
-        {
-          final = LLVMBuildAdd(Builder,final,mul,"sizeAdd");
-        }
-        temp2=temp2->prev;
-        temp=temp->prev;
+        return ast_compile(t->u.arrayl.left,NULL,NULL,newNext);
       }
-      value = final;
+      if(prevArray!=NULL)
+      {
+        loRefs newNext = NULL;
+        newNext = malloc(sizeof(struct listOfRefs));
+        newNext->value = value;
+        newNext->prev=prevArray;
+        prevArray=newNext;      
+      }
+
+      assignment = 1;
+      LLVMValueRef variable = ast_compile(t->u.arrayl.left,NULL,NULL,NULL);
+      if(startedAssi == 0)
+      {
+        assignment=0;
+      }
+
+      LLVMValueRef* indices = malloc(sizeof(LLVMValueRef)*2);
+      indices[0] = constant32Int(0);
+      if(prevArray != NULL)
+      {
+        LLVMValueRef final = NULL;
+        nDims temp = t->u.arrayl.left->u.identifier.t->size_dims;
+        loRefs temp2 = prevArray;
+        temp = t->u.arrayl.left->u.identifier.t->size_dims;
+        nDims newTemp = malloc(sizeof(struct number_dims));
+        newTemp->size=1;
+        newTemp->prev=NULL;
+        while(temp->prev!=NULL)
+        {
+          nDims newTemp2 = malloc(sizeof(struct number_dims));
+          newTemp2->size = temp->size;
+          newTemp2->prev = newTemp;
+          newTemp=newTemp2;
+          temp=temp->prev;
+        }
+        temp = newTemp;
+        while(temp2 != NULL)
+        {
+          LLVMValueRef mul = LLVMBuildMul(Builder,temp2->value,constant32Int(temp->size),"size");
+          if(final==NULL)
+          {
+            final = mul;
+          }
+          else
+          {
+            final = LLVMBuildAdd(Builder,final,mul,"sizeAdd");
+          }
+          temp2=temp2->prev;
+          temp=temp->prev;
+        }
+        value = final;
+      }
+      indices[1] = value;
+      if(startedAssi == 0)
+      {
+        LLVMValueRef arrayElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
+        return LLVMBuildLoad(Builder,arrayElem,"tempLoad");
+      }
+      return  LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
     }
-    indices[1] = value;
-    if(startedAssi == 0)
-    {
-      LLVMValueRef arrayElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
-      return LLVMBuildLoad(Builder,arrayElem,"tempLoad");
-    }
-    return  LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
   }
   case ASSI:
   {

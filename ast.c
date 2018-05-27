@@ -13,6 +13,7 @@ static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int
   switch (k) {
     case STRING:
       p->u.string.st = s;
+      p->u.string.t = typeChar;
       break;
     case CONSTANT:
       p->u.constant.ch = ch;
@@ -301,6 +302,8 @@ Type getType(ast t)
       return t->u.funccall.t;
     case ARRAYL:
       return t->u.arrayl.t;
+    case STRING:
+      return t->u.string.t;
     default:
       if(t->u.block.t)
         return t->u.block.t;
@@ -913,17 +916,25 @@ void ast_sem(ast t)
     return;
   }
   case ARRAYL:{
+
     currentDims++;
     ast_sem(t->u.arrayl.left);
-    //Me auto edw lunoume to provlima me ta emfoleumena arrays kai me tis metavlites eswterika
-    //Prepei na treksoume prwta to left meta na anathesoume to reftype kai meta deksia...
-    if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
+    if (t->u.arrayl.left->k == STRING)
     {
-      t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;
+      t->u.arrayl.t = typeChar;
     }
     else
     {
-      t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+      //Me auto edw lunoume to provlima me ta emfoleumena arrays kai me tis metavlites eswterika
+      //Prepei na treksoume prwta to left meta na anathesoume to reftype kai meta deksia...
+      if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
+      {
+        t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;
+      }
+      else
+      {
+        t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+      }
     }
     ast_sem(t->u.arrayl.right);
     Type right = getType(t->u.arrayl.right);
@@ -932,7 +943,7 @@ void ast_sem(ast t)
       error("Dimension need to be an integer");
     }
     return;
-  }
+    }
   case RETURN:
   {
     ast_sem(t->u.ret.right);
@@ -949,7 +960,7 @@ void ast_sem(ast t)
   }
   case STRING:
   {
-    // printf("Hello\n");  //Implement
+      //Implement
     return;
   }  
   case NUMBER:
