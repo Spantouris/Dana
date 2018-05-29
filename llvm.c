@@ -47,6 +47,7 @@ typedef struct LLVMfunctions
 {
   unsigned int nestingLevel;
   char* name;
+  SymbolEntry* e;
   struct LLVMfunctions *prev;
 }*LLVMFunc;
 LLVMFunc currentLLVMFunctions = NULL;
@@ -106,6 +107,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       LLVMFunc temp = malloc(sizeof(struct LLVMfunctions));
       temp->name = t->u.def.s;
       temp->prev = NULL;
+      temp->e = NULL;
       temp->nestingLevel = 1;
 
       currentLLVMFunctions = temp;
@@ -119,7 +121,19 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     }
     else 
     {
+      SymbolEntry *e = newFunction(t->u.def.s);
+
+      LLVMFunc temp = malloc(sizeof(struct LLVMfunctions));
+      temp->name = t->u.def.s;
+      temp->nestingLevel = currentScope->nestingLevel + 1;
+      temp->prev = currentLLVMFunctions;
+      temp->e = e;
+      currentLLVMFunctions = temp;
+
       ast_compile(t->u.def.header,NULL,NULL,NULL);
+
+      endFunctionHeader(e,t->u.def.t);
+      
       printf("Parameters: %d",currentParamList->id);
       LLVMTypeRef* indices = malloc(sizeof(LLVMTypeRef)*(currentParamList->id+1));
       
@@ -153,12 +167,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       LLVMBasicBlockRef prev = LLVMGetInsertBlock(Builder);
 
       LLVMPositionBuilderAtEnd(Builder,BB);
-
-      LLVMFunc temp = malloc(sizeof(struct LLVMfunctions));
-      temp->name = t->u.def.s;
-      temp->nestingLevel = currentScope->nestingLevel + 1;
-      temp->prev = currentLLVMFunctions;
-      currentLLVMFunctions = temp;
+       
 
       LLVMValueRef kapa = LLVMAddGlobal(mod,LLVMInt32Type(),"kapa");
       LLVMSetInitializer(kapa,constant32Int(0));
@@ -172,6 +181,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       LLVMGetParams(func,args);
 
       openScope();
+
       ast_compile(t->u.def.local,NULL,NULL,NULL);
       ast_compile(t->u.def.block,NULL,NULL,NULL);
       closeScope();
@@ -290,20 +300,31 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
           newParam->is_array = 1;
           newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
         }
+        else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeInteger)
+        {          
+          newParam->is_array = 1;
+          newParam->value = LLVMArrayType(LLVMInt32Type(),5);
+        }
+        else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeChar)
+        {
+          newParam->is_array = 1;
+          newParam->value = LLVMArrayType(LLVMInt8Type(),5);
+        }
         else
         {
+          // printf("%d",t->u.idseq.t);
           error("Internal error llvm.c idseq");
         }      
       }
 
-      // if(byref)
-      // {
-      //   newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_REFERENCE,currentScope->e);
-      // }
-      // else
-      // {
-      //   newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_VALUE,currentLLVMFunctions->e);
-      // }
+      if(byref)
+      {
+        newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_REFERENCE,currentLLVMFunctions->e);
+      }
+      else
+      {
+        newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_VALUE,currentLLVMFunctions->e);
+      }
 
       if(headParamList!=NULL && currentParamList != NULL)
       {
