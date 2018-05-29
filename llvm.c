@@ -449,18 +449,29 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case ARRAYL:
   {
+    int startedAssi = assignment;
     if (t->u.arrayl.left->k == STRING)
     {
+      assignment = 0;
+      LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
+      assignment = 1;
       LLVMValueRef variable = ast_compile(t->u.arrayl.left,NULL,NULL,NULL);
+      if(startedAssi == 0)
+      {
+        assignment=0;
+      }
       LLVMValueRef* indices = malloc(sizeof(LLVMValueRef)*2);
       indices[0] = constant32Int(0);
-      indices[1] = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
+      indices[1] = value;
       LLVMValueRef stringElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"string_pointer");
-      return LLVMBuildLoad(Builder,stringElem,"string_elem");
+      if(startedAssi == 0)
+      {
+        return LLVMBuildLoad(Builder,stringElem,"string_elem");
+      }
+      return stringElem;
     }
     else
-    {
-      int startedAssi = assignment;
+    {      
       // printf("assignment: %d\n",assignment);
       assignment = 0;
       LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL);
@@ -529,12 +540,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         value = final;
       }
       indices[1] = value;
+      LLVMValueRef arrayElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
       if(startedAssi == 0)
       {
-        LLVMValueRef arrayElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
         return LLVMBuildLoad(Builder,arrayElem,"tempLoad");
       }
-      return  LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
+      return arrayElem;
     }
   }
   case ASSI:

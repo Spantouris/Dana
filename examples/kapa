@@ -11,4 +11,5 @@ def hello
 		keepo : y
 		if y=-1000:
 			break
+	"HHAHA"[4] := 'a' + "HEHe"[2]
 	exit
