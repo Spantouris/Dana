@@ -78,6 +78,9 @@ typedef struct paramLLVM
 LoopLLVM currentLLVMLoops = NULL;
 ParLLVM headParamList = NULL,currentParamList = NULL;
 
+//Change
+LLVMValueRef writeInteger=NULL;
+
 LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock, loRefs prevArray)
 {
   if (t==NULL){
@@ -98,7 +101,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
       func = LLVMAddFunction(mod,t->u.def.s,ret);
 
-      LLVMBuildCall(Builder,func,NULL,0,"FirstCall");
+      LLVMBuildCall(Builder,func,NULL,0,"");
 
       LLVMBasicBlockRef BB = LLVMAppendBasicBlock(func,"entry");
 
@@ -228,11 +231,20 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     return LLVMBuildRetVoid(Builder);
   }
   case KOMMA:
-    return NULL;
+  {
+    return ast_compile(t->u.block.left,NULL,NULL,NULL);
+  }
   case FUNCCALL:
     return NULL;
+  // Wrong llc for "HAHA"[4] := 10
   case PROCCALL:
+  {
+    printf("Hlelo");
+    LLVMValueRef* args = malloc(sizeof(LLVMValueRef));
+    args[0] = ast_compile(t->u.proccall.block,NULL,NULL,NULL);
+    LLVMBuildCall(Builder,writeInteger,args,1,"");
     return NULL;
+  }
   case RETURN:
   {
     if(t->u.ret.right == NULL)
@@ -812,13 +824,23 @@ void ast_llvm (ast t)
 
   func = LLVMAddFunction(mod,"main",ret);
 
+  LLVMTypeRef* int32 = malloc(sizeof(LLVMValueRef));
+  int32[0] = LLVMInt32Type();
+
+  LLVMTypeRef writeRet = LLVMFunctionType(LLVMVoidType(),int32,1,0);
+
+  writeInteger = LLVMAddFunction(mod,"writeInteger",writeRet);
+
   mainBlock = LLVMAppendBasicBlock(func,"entry");
 
   Builder = LLVMCreateBuilder();
 
   LLVMPositionBuilderAtEnd(Builder,mainBlock);
 
+  
   ast_compile(t,NULL,NULL,NULL);
+
+  LLVMBuildRetVoid(Builder);
 
   printf("%s\n",LLVMPrintModuleToString(mod));
 

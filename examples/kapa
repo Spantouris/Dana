@@ -5,6 +5,10 @@ def hello
 		var x is int
 		x:=2
 		exit
-	"Haha"[4] := 'a'
-	y := 2
+	y := 10
+	loop:
+		y := y-1
+		keepo : y
+		if y=-1000:
+			break
 	exit
