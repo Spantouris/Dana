@@ -88,7 +88,7 @@ static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int
   return p;
 }
 
-ast ast_fdef(ast header,ast local,ast block)
+ast ast_fdef(ast header,ast local,ast block,int line)
 {
   ast p;
   if ((p = malloc(sizeof(struct ast_node))) == NULL)
@@ -98,6 +98,7 @@ ast ast_fdef(ast header,ast local,ast block)
   p->u.def.header = header;
   p->u.def.local = local;
   p->u.def.block = block;
+  p->linenumber = line;
 
   return p;
 }
@@ -414,6 +415,7 @@ nDims currentSizeDimensions = NULL;
 
 int linecount = 0;
 int loopnumber = 0;
+int hasReturn = 0;
 
 void ast_sem(ast t)
 {
@@ -477,6 +479,12 @@ void ast_sem(ast t)
       ast_sem(t->u.def.block);
       t->u.def.numVars = currentScope->negOffset;
       closeScope();
+      if(t->u.def.t != typeVoid && hasReturn==0)
+      {
+        linecount = t->linenumber;
+        error("No return in this function");
+      }
+      hasReturn = 0;
       Func x = currentFunctions;
       currentFunctions = x->prev;
       free(x);
@@ -952,9 +960,10 @@ void ast_sem(ast t)
   }
   case RETURN:
   {
+    hasReturn +=1;
     ast_sem(t->u.ret.right);
     linecount = t->linenumber;
-    if (currentFunctions != NULL)
+    if (currentFunctions != NULL && currentFunctions->e != NULL)
     {
       returnMismatch(currentFunctions->e->u.eFunction.resultType,t->u.ret.right,"Return mismatch");
     }

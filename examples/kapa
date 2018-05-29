@@ -1,7 +1,8 @@
 def hello
 	var x is int[10]
 	var y is int
-	def keepo is int: w as int, z as int
+	def keepo: w as ref int , z as int, p i s as byte
 		var x is int
 		x:=2
+	"Haha"[4] := 'a'
 	y := 2

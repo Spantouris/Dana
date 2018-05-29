@@ -131,7 +131,7 @@ typedef struct ast_node
 	}u;
 } *ast;
 
-ast ast_fdef(ast header,ast local, ast block);
+ast ast_fdef(ast header,ast local, ast block,int line);
 ast ast_decl(ast header);
 ast ast_header(idSt s,Type t,ast fpar);
 ast ast_fpar(ast l,ast r);
@@ -164,6 +164,7 @@ ast ast_assign (ast l, ast r,int line);
 ast ast_exit();
 
 SymbolEntry * lookup(char * s);
+SymbolEntry * lookupFunc(char * s);
 int ast_run(ast t);
 void ast_sem(ast t);
 LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock, loRefs prevArray);

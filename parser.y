@@ -115,7 +115,7 @@ program:
 ;
 
 func-def:
-	"def" header local-def block	{$$ = ast_fdef($2,$3,$4);}
+	"def" header local-def block	{$$ = ast_fdef($2,$3,$4,$1);}
 ;
 
 header:
