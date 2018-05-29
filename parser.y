@@ -181,7 +181,7 @@ stmt:
 	"skip"											{$$ = NULL;}
 	| l-value T_assign expr			{$$ = ast_assign($1, $3,$2);}
 	| proc-call								{$$=$1;}
-	| "exit"									{$$ = ast_exit();}
+	| "exit"									{$$ = ast_exit($1);}
 	| "return" ':' expr				{$$ = ast_return($3,$1);}
 	| "if" cond ':' block elseif elseblock {$$ = ast_if($2,$4,$5,$6,$1);}
 	| "loop" ':' block				{ $$ = ast_loop(NULL,$3,$1); }

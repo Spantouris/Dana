@@ -4,5 +4,7 @@ def hello
 	def keepo: w as ref int , z as int, p i s as byte[][10]
 		var x is int
 		x:=2
+		exit
 	"Haha"[4] := 'a'
 	y := 2
+	exit

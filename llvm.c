@@ -224,7 +224,9 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     return NULL;  
   }
   case EXIT:
-    return NULL;
+  {
+    return LLVMBuildRetVoid(Builder);
+  }
   case KOMMA:
     return NULL;
   case FUNCCALL:
@@ -237,7 +239,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     {
       return NULL;
     }
-    return LLVMBuildRet(Builder,ast_compile(t->u.ret.right,NULL,NULL,NULL));;
+    return LLVMBuildRet(Builder,ast_compile(t->u.ret.right,NULL,NULL,NULL));
   }
   case STRING:
   {
@@ -282,11 +284,25 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       }
       if(t->u.idseq.t == typeInteger)
       {
-        newParam->value= LLVMInt32Type();
+        if(byref)
+        {
+          newParam->value= LLVMPointerType(LLVMInt32Type(),0);          
+        }
+        else
+        {
+          newParam->value= LLVMInt32Type();
+        }        
       }
       else if(t->u.idseq.t == typeChar)
       {
-        newParam->value= LLVMInt8Type();
+        if(byref)
+        {
+          newParam->value= LLVMPointerType(LLVMInt8Type(),0);          
+        }
+        else
+        {
+          newParam->value= LLVMInt8Type();
+        }
       }
       else
       {
@@ -303,12 +319,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeInteger)
         {          
           newParam->is_array = 1;
-          newParam->value = LLVMArrayType(LLVMInt32Type(),5);
+          newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
         }
         else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeChar)
         {
           newParam->is_array = 1;
-          newParam->value = LLVMArrayType(LLVMInt8Type(),5);
+          newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
         }
         else
         {

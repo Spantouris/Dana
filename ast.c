@@ -178,9 +178,9 @@ ast ast_idseq(idSt s,ast r)
   return ast_make(IDSEQ,NULL,s->s,'\0',0,NULL,r,0);
 }
 
-ast ast_exit()
+ast ast_exit(int line)
 {
-  return ast_make(EXIT,NULL,'\0','\0',0,NULL,NULL,0);
+  return ast_make(EXIT,NULL,'\0','\0',0,NULL,NULL,line);
 }
 
 ast ast_id(idSt s)
@@ -331,6 +331,14 @@ void returnMismatch(Type funcReturn, ast retValue, const char* msg)
   }
 }
 
+void exitMismatch(Type funcReturn, const char* msg)
+{  
+  if (!equalType(funcReturn, typeVoid))
+  {
+    error(msg);
+  }
+}
+
 Type checkMismatch(ast l, ast r, int isCond, const char* msg )
 {
   Type left,right;
@@ -416,6 +424,7 @@ nDims currentSizeDimensions = NULL;
 int linecount = 0;
 int loopnumber = 0;
 int hasReturn = 0;
+int hasexit = 0;
 
 void ast_sem(ast t)
 {
@@ -482,9 +491,15 @@ void ast_sem(ast t)
       if(t->u.def.t != typeVoid && hasReturn==0)
       {
         linecount = t->linenumber;
-        error("No return in this function");
+        error("No return in function");
+      }
+      else if(t->u.def.t == typeVoid && hasexit==0)
+      {
+        linecount = t->linenumber;
+        error("No exit in function");        
       }
       hasReturn = 0;
+      hasexit = 0;
       Func x = currentFunctions;
       currentFunctions = x->prev;
       free(x);
@@ -982,6 +997,18 @@ void ast_sem(ast t)
   case CONSTANT:
     return;  
   case EXIT:
-    return;  
+  {
+    hasexit +=1;
+    linecount = t->linenumber;
+    if (currentFunctions != NULL && currentFunctions->e != NULL)
+    {
+      exitMismatch(currentFunctions->e->u.eFunction.resultType, "Exit mismatch");
+    }
+    else if(currentFunctions == NULL)
+    {
+      error("Exit mismatch");
+    }
+    return;
+  }   
   }
 }

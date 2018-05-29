@@ -161,7 +161,7 @@ ast ast_continue(idSt s,int line);
 ast ast_if (ast cond, ast block, ast elseif, ast elseb,int line);
 ast ast_elif(ast cond,ast block, ast nexts,int line);
 ast ast_assign (ast l, ast r,int line);
-ast ast_exit();
+ast ast_exit(int line);
 
 SymbolEntry * lookup(char * s);
 SymbolEntry * lookupFunc(char * s);
