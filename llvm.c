@@ -62,6 +62,7 @@ typedef struct loopsLLVM
 }*LoopLLVM;
 
 int assignment = 0;
+int funcParam = 0;
 
 LoopLLVM currentLLVMLoops = NULL;
 
@@ -109,7 +110,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     else 
     {
       //Make right return type
-      LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+      LLVMTypeRef* indices = malloc(sizeof(LLVMTypeRef)*2);
+      indices[0] = LLVMInt32Type();
+      indices[1] = LLVMInt32Type();
+      LLVMTypeRef ret = LLVMFunctionType(LLVMInt32Type(),indices,2,0);
 
       LLVMValueRef prevFunc = func;
 
@@ -126,8 +130,20 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       temp->prev = currentLLVMFunctions;
       currentLLVMFunctions = temp;
 
+
+      LLVMValueRef kapa = LLVMAddGlobal(mod,LLVMInt32Type(),"kapa");
+      LLVMSetInitializer(kapa,constant32Int(0));
+      LLVMSetLinkage(kapa, LLVMPrivateLinkage);
+      LLVMValueRef keepo = LLVMAddGlobal(mod,LLVMInt32Type(),"keepoo");
+      LLVMSetInitializer(keepo,constant32Int(0));
+      LLVMSetLinkage(keepo, LLVMPrivateLinkage);
+      LLVMValueRef* args = malloc(sizeof(LLVMValueRef)*2);
+      args[0] = kapa;
+      args[1] = keepo;
+      LLVMGetParams(func,args);
+
       openScope();
-      // ast_compile(t->u.def.header,NULL,NULL);
+      ast_compile(t->u.def.header,NULL,NULL,NULL);
       ast_compile(t->u.def.local,NULL,NULL,NULL);
       ast_compile(t->u.def.block,NULL,NULL,NULL);
       closeScope();
@@ -152,10 +168,16 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }    
   case HEADER:
   {
+    printf("%s\n",t->u.header.s );
+    ast_compile(t->u.header.fpar,NULL,NULL,NULL);
     return NULL;
   }
   case FPAR:
+  {
+    ast_compile(t->u.block.left,NULL,NULL,NULL);
+    ast_compile(t->u.block.right,NULL,NULL,NULL);
     return NULL;
+  }
   case FTYPE:
     return NULL;  
   case EXIT:

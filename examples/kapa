@@ -1,6 +1,7 @@
 def hello
 	var x is int[10]
-	var y is byte[10]
-	var z is byte
-	z := "ajaj"[2]
-	if true : z:='a'	
+	var y is int
+	def keepo is int: w as int, z as int
+		var x is int
+		x:=2
+	y := 2

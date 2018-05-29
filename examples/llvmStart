@@ -5,7 +5,7 @@ def hello
 	var w2 is byte[4][20]
 	var w4 is byte[4]
 	var z is byte
-	def hello3: w as int[][10][21]
+	def hello3 is int: w as int
 		var x is int
 
 		def hello2

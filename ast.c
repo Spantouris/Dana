@@ -428,7 +428,7 @@ void ast_sem(ast t)
     return;
   }
   case HEADER:
-    //printf("%d\n",currentFunctions->e);
+    printf("%s\n",t->u.header.s);
     ast_sem(t->u.header.fpar);
     return;
   case DEF:
@@ -598,7 +598,6 @@ void ast_sem(ast t)
 
     return;
   case IDSEQ:
-    //printf("%d size\n", arraySize);
     t->u.idseq.t = tid;
     if(functionParam)
     {
@@ -644,6 +643,42 @@ void ast_sem(ast t)
     currentDims = 0;
     return;
   }
+  case ARRAYL:
+    currentDims++;
+    ast_sem(t->u.arrayl.left);
+    if (t->u.arrayl.left->k == STRING)
+    {
+      if (currentDims > 1)
+      {
+        error("Strings have to be onedimensional");
+      }
+      else
+      {
+        t->u.arrayl.t = typeChar;
+        currentDims--;
+      }
+    }
+    else
+    {
+      //Me auto edw lunoume to provlima me ta emfoleumena arrays kai me tis metavlites eswterika
+      //Prepei na treksoume prwta to left meta na anathesoume to reftype kai meta deksia...
+      if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
+      {
+        t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;
+      }
+      else
+      {
+        t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+      }
+    }
+    ast_sem(t->u.arrayl.right);
+    Type right = getType(t->u.arrayl.right);
+    if (!equalType(right, typeInteger))
+    {
+      error("Dimension has to be an integer");
+    }
+    return;
+    
   case PLUS:
     linecount = t->linenumber;
     ast_sem(t->u.block.left);
@@ -915,35 +950,6 @@ void ast_sem(ast t)
     ast_sem(t->u.proccall.block);
     return;
   }
-  case ARRAYL:{
-
-    currentDims++;
-    ast_sem(t->u.arrayl.left);
-    if (t->u.arrayl.left->k == STRING)
-    {
-      t->u.arrayl.t = typeChar;
-    }
-    else
-    {
-      //Me auto edw lunoume to provlima me ta emfoleumena arrays kai me tis metavlites eswterika
-      //Prepei na treksoume prwta to left meta na anathesoume to reftype kai meta deksia...
-      if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
-      {
-        t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;
-      }
-      else
-      {
-        t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
-      }
-    }
-    ast_sem(t->u.arrayl.right);
-    Type right = getType(t->u.arrayl.right);
-    if (!equalType(right, typeInteger))
-    {
-      error("Dimension need to be an integer");
-    }
-    return;
-    }
   case RETURN:
   {
     ast_sem(t->u.ret.right);
@@ -960,7 +966,6 @@ void ast_sem(ast t)
   }
   case STRING:
   {
-      //Implement
     return;
   }  
   case NUMBER:
