@@ -6,5 +6,10 @@ def only
   var l is byte[20]
   def ke
   	exit
-  x[9][9] := 9
-  ke: x[9][9]
+  z := 9
+  loop:
+  	x[z][z] := z-1
+  	ke: x[z][z]
+  	z := z-1
+  	if z=-1:
+  		break

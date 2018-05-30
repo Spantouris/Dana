@@ -684,16 +684,23 @@ void ast_sem(ast t)
     else
     {
       //Me auto edw lunoume to provlima me ta emfoleumena arrays kai me tis metavlites eswterika
-      //Prepei na treksoume prwta to left meta na anathesoume to reftype kai meta deksia...
+      //Prepei na treksoume prwta to left meta ama to left einai to id na epistrefoume ton tupo
+      //Gia epomenea arrayl pernoume to arrayl tou proigoumenou
 
-      //Provlima otan mesa sta x exoume metavlites paradeigma x[z][z] giati allazi i currentVariable
-      if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
+      if(t->u.arrayl.left->k == ID)
       {
-        t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;
+        if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
+        {
+          t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;
+        }
+        else
+        {
+          t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+        }
       }
       else
       {
-        t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+        t->u.arrayl.t = t->u.arrayl.left->u.arrayl.t;
       }
     }
     ast_sem(t->u.arrayl.right);
