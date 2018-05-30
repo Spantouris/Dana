@@ -685,6 +685,8 @@ void ast_sem(ast t)
     {
       //Me auto edw lunoume to provlima me ta emfoleumena arrays kai me tis metavlites eswterika
       //Prepei na treksoume prwta to left meta na anathesoume to reftype kai meta deksia...
+
+      //Provlima otan mesa sta x exoume metavlites paradeigma x[z][z] giati allazi i currentVariable
       if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
       {
         t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;

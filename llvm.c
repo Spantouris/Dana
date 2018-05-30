@@ -65,6 +65,7 @@ typedef struct loopsLLVM
 int assignment = 0;
 int funcParam = 0;
 int byref = 0;
+int exitUsed = 0;
 
 typedef struct paramLLVM
 {
@@ -120,6 +121,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       ast_compile(t->u.def.block,NULL,NULL,NULL);
       closeScope();
       free(temp);
+
+      if(!exitUsed)
+        LLVMBuildRetVoid(Builder);
+      
       LLVMPositionBuilderAtEnd(Builder,mainBlock);
     }
     else 
@@ -137,15 +142,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
       endFunctionHeader(e,t->u.def.t);
       
-      printf("Parameters: %d",currentParamList->id);
-      LLVMTypeRef* indices = malloc(sizeof(LLVMTypeRef)*(currentParamList->id+1));
-      
-      ParLLVM tempParam = headParamList;
-      for(int i=0;i<currentParamList->id+1;i++)
-      {
-        indices[i] = tempParam->value;
-        tempParam = tempParam->next;
-      }
       //Return type
       LLVMTypeRef retu = NULL;
       if(t->u.def.t==typeInteger)
@@ -160,7 +156,28 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {
         retu = LLVMVoidType();
       }
-      LLVMTypeRef ret = LLVMFunctionType(retu,indices,currentParamList->id+1,0);
+
+      LLVMTypeRef ret = NULL;
+
+      if(currentParamList != NULL)
+      {
+        printf("Parameters: %d",currentParamList->id);
+        LLVMTypeRef* indices = malloc(sizeof(LLVMTypeRef)*(currentParamList->id+1));
+        
+        ParLLVM tempParam = headParamList;
+        for(int i=0;i<currentParamList->id+1;i++)
+        {
+          indices[i] = tempParam->value;
+          tempParam = tempParam->next;
+        }
+        ret = LLVMFunctionType(retu,indices,currentParamList->id+1,0);
+        currentParamList = NULL;
+        headParamList = NULL;
+      }
+      else
+      {
+        ret = LLVMFunctionType(retu,NULL,0,0);
+      }   
 
       LLVMValueRef prevFunc = func;
 
@@ -193,7 +210,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       free(temp);
 
       func = prevFunc;
-
+      exitUsed = 0;
       LLVMPositionBuilderAtEnd(Builder,prev);
     }
 
@@ -228,6 +245,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case EXIT:
   {
+    exitUsed = 1;
     return LLVMBuildRetVoid(Builder);
   }
   case KOMMA:
@@ -247,10 +265,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case RETURN:
   {
-    if(t->u.ret.right == NULL)
-    {
-      return NULL;
-    }
     return LLVMBuildRet(Builder,ast_compile(t->u.ret.right,NULL,NULL,NULL));
   }
   case STRING:

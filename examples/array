@@ -4,5 +4,7 @@ def only
   var z is int
   var w is byte
   var l is byte[20]
-  x[7][8] := x[1][4]
-  x[w] :=5
+  def ke
+  	exit
+  x[9][9] := 9
+  ke: x[9][9]
