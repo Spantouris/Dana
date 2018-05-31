@@ -281,6 +281,7 @@ SymbolEntry * newConstant (const char * name, Type type, ...)
                 strcpy((char *) (value.vString), str);
                 break;
             }
+            break;
         default:
             internal("Invalid type for constant");
     }
@@ -640,6 +641,7 @@ bool equalType (Type type1, Type type2)
         case TYPE_ARRAY:
             if (type1->size != type2->size)
                 return false;
+            break;
         case TYPE_IARRAY:
         case TYPE_POINTER:
             return equalType(type1->refType, type2->refType);
