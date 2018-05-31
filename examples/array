@@ -1,15 +1,17 @@
 def only
   var x is int[10][10]
-  var y is byte[10]
+  def ke: m as byte[][10][3]
+  	var k is int
+  	k := 10
+  	exit
+  var y is byte[20][10][3]
+  decl ha is byte: p as int
   var z is int
   var w is byte
-  var l is byte[20]
-  def ke
-  	exit
-  z := 9
-  loop:
-  	x[z][z] := z-1
-  	ke: x[z][z]
-  	z := z-1
-  	if z=-1:
-  		break
+  var l is int[20]
+  def ha is byte: p as int
+  	var n is int
+  	return : 'a'
+  z := 0
+  ke : y
+  y[10][2][3] := ha()

@@ -170,7 +170,7 @@ local:
 	| var-def						{$$ = $1;}
 
 func-decl:
-	"decl" header				{$$ = ast_decl($2);}
+	"decl" header				{$$ = ast_decl($2, $1);}
 ;
 
 var-def:

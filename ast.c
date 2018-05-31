@@ -103,9 +103,9 @@ ast ast_fdef(ast header,ast local,ast block,int line)
   return p;
 }
 
-ast ast_decl(ast header)
+ast ast_decl(ast header,int line)
 {
-  return ast_make(DECL,NULL,'\0','\0',0,NULL,header,0);
+  return ast_make(DECL,NULL,'\0','\0',0,NULL,header,line);
 }
 
 ast ast_header(idSt s, Type t, ast fpar)
@@ -277,16 +277,13 @@ SymbolEntry * lookupFunc(char * s) {
   SymbolEntry *e = lookupEntry(s, LOOKUP_ALL_SCOPES, false);
   if(e==NULL)
   {
-    //error("Function with name %s doesn't exist",s);
-    if(strcmp("writeString",s) == 0)
-    {
-      printf("Na ginei implement\n");
-    }
-    return NULL;
-  }else
+    error("Function with name %s doesn't exist",s);
+  }
+  else
   {
     return e;
   }
+  return NULL;
 }
 
 Type getType(ast t)
@@ -316,7 +313,36 @@ Type getType(ast t)
 void parameterMismatch(Type typicalPar, ast realPar, const char* msg)
 {
   Type right = getType(realPar);
-  if (!equalType(typicalPar, right))
+  if(typicalPar->kind == TYPE_IARRAY)
+  {
+    if(right->kind!=TYPE_ARRAY)
+    {
+      error(msg);
+    }
+    else
+    {
+      if (typicalPar->refType->kind != TYPE_ARRAY)
+      {   
+        if(!equalType(right->refType,typicalPar->refType))
+        {
+          error(msg);
+        }        
+      }
+      else
+      {
+        if(!equalType(right->refType,typicalPar->refType->refType))
+        {
+          error(msg);
+          
+        }
+        else if (right->dimensions != typicalPar->dimensions)
+        {
+          error(msg);
+        }
+      }
+    }    
+  }
+  else if (!equalType(typicalPar, right))
   {
     error(msg);
   }
@@ -425,6 +451,7 @@ int linecount = 0;
 int loopnumber = 0;
 int hasReturn = 0;
 int hasexit = 0;
+int isCall = 0;
 
 void ast_sem(ast t)
 {
@@ -446,6 +473,7 @@ void ast_sem(ast t)
   {
     t->u.def.s = t->u.def.header->u.header.s;
     t->u.def.t = t->u.def.header->u.header.t;
+    linecount = t->linenumber;    
     Func cF = currentFunctions;
     while(cF!=NULL && strcmp(cF->name,t->u.def.s))
     {
@@ -510,6 +538,7 @@ void ast_sem(ast t)
   {
     t->u.decl.id = t->u.decl.right->u.header.s;
     t->u.decl.t = t->u.decl.right->u.header.t;
+    linecount = t->linenumber;    
     SymbolEntry *e = newFunction(t->u.decl.id);
     forwardFunction(e);
     openScope();
@@ -649,14 +678,16 @@ void ast_sem(ast t)
     {
       if(currentDims != e->u.eVariable.type->dimensions)
       {
-        error("Dimensions mismatch");
+        if(isCall && currentDims !=0)
+          error("Dimensions mismatch");
       }
     }
     else if(e->u.eVariable.type->kind == TYPE_IARRAY)
     {
       if(currentDims != e->u.eVariable.type->dimensions)
       {
-        error("Dimensions mismatch");
+        if(isCall && currentDims !=0)
+          error("Dimensions mismatch");
       }
     }
     else if(currentDims!=0)
@@ -943,8 +974,9 @@ void ast_sem(ast t)
     return;
   }
   case KOMMA:{
+    isCall = 1;
     ast_sem(t->u.block.left);
-    linecount = t->u.block.left->linenumber;
+    isCall = 0;
     if(currentParameter!=NULL)
     {
       // printf("%d\n", currentParameter->u.eParameter.type);

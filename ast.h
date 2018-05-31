@@ -132,7 +132,7 @@ typedef struct ast_node
 } *ast;
 
 ast ast_fdef(ast header,ast local, ast block,int line);
-ast ast_decl(ast header);
+ast ast_decl(ast header, int line);
 ast ast_header(idSt s,Type t,ast fpar);
 ast ast_fpar(ast l,ast r);
 ast ast_ftype(ast ty,int ref,Type t,ast r);
