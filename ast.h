@@ -25,6 +25,13 @@ typedef struct listOfRefs
   struct listOfRefs* prev;
 }*loRefs;
 
+typedef struct callprocLLVM
+{
+  LLVMValueRef value;
+
+  struct callprocLLVM *next;
+}*CallLLVM;
+
 typedef struct ast_node
 {
 	Command k;
@@ -167,7 +174,7 @@ SymbolEntry * lookup(char * s);
 SymbolEntry * lookupFunc(char * s);
 int ast_run(ast t);
 void ast_sem(ast t);
-LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock, loRefs prevArray);
+LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock, loRefs prevArray, CallLLVM func_args);
 void ast_llvm(ast t);
 
 #endif

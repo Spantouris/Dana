@@ -25,3 +25,12 @@ http://llvm.org/doxygen/group__LLVMCCoreValueFunctionParameters.html
 http://llvm.org/doxygen/group__LLVMCCoreTypeInt.html
 
 http://llvm.org/doxygen/group__LLVMCCoreValueConstantScalar.html
+
+
+
+TODO
+
+Semantic : Funcall in funcall in funcall......ha(ha(ha(((())))))
+LLVM : Size of array [] in parameters
+LLVM : Matching names in parameters
+LLVM & SEM : writestring,readinterget..

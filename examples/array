@@ -1,17 +1,18 @@
 def only
   var x is int[10][10]
-  def ke: m as byte[][10][3]
+  def ke: m as int[][10][3]
   	var k is int
   	k := 10
   	exit
-  var y is byte[20][10][3]
-  decl ha is byte
+  var y is int[20][10][3]
+  decl ha is int: w as int
   var z is int
   var w is byte
   var l is int[20]
-  def ha is byte
-  	var n is int
-  	return : 'a'
+  def ha is int: w as int
+    var n is int
+    w := 2
+    return : 1
   z := 0
   ke : y
-  y[10][2][3] := ha()
+  y[10][2][3] := ha(ha(z))
