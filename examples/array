@@ -5,11 +5,11 @@ def only
   	k := 10
   	exit
   var y is byte[20][10][3]
-  decl ha is byte: p as int
+  decl ha is byte
   var z is int
   var w is byte
   var l is int[20]
-  def ha is byte: p as int
+  def ha is byte
   	var n is int
   	return : 'a'
   z := 0

@@ -977,6 +977,7 @@ void ast_sem(ast t)
     isCall = 1;
     ast_sem(t->u.block.left);
     isCall = 0;
+    printf("Heelo\n");
     if(currentParameter!=NULL)
     {
       // printf("%d\n", currentParameter->u.eParameter.type);
@@ -995,6 +996,14 @@ void ast_sem(ast t)
     SymbolEntry *e = lookupFunc(t->u.funccall.s);
     t->u.funccall.t = e->u.eFunction.resultType;
     currentParameter = e->u.eFunction.firstArgument;
+    if (currentParameter !=NULL && t->u.funccall.fpar == NULL) 
+    {
+      error ("Different number of parameters");
+    }
+    else if (currentParameter ==NULL && t->u.funccall.fpar != NULL)
+    {
+      error ("Different number of parameters");
+    }
     lastParameter = e->u.eFunction.lastArgument;
     printf("Func Call with name %s\n",t->u.funccall.s);
     ast_sem(t->u.funccall.fpar);
@@ -1009,6 +1018,14 @@ void ast_sem(ast t)
       error("Procedure call with return type");
     }
     currentParameter = e->u.eFunction.firstArgument;
+    if (currentParameter !=NULL && t->u.proccall.block == NULL) 
+    {
+      error ("Different number of parameters");
+    }
+    else if (currentParameter ==NULL && t->u.proccall.block != NULL)
+    {
+      error ("Different number of parameters");
+    }
     lastParameter = e->u.eFunction.lastArgument;
     printf("Proc Call with name %s\n",t->u.proccall.id);
     ast_sem(t->u.proccall.block);
