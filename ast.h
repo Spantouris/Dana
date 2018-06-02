@@ -173,7 +173,7 @@ ast ast_exit(int line);
 SymbolEntry * lookup(char * s);
 SymbolEntry * lookupFunc(char * s);
 int ast_run(ast t);
-void ast_sem(ast t);
+void ast_sem(ast t,SymbolEntry* currentParameter,SymbolEntry* lastParameter);
 LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef elseBlock, loRefs prevArray, CallLLVM func_args);
 void ast_llvm(ast t);
 

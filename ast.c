@@ -442,8 +442,6 @@ typedef struct loops
 
 Loop currentLoops = NULL;
 Func currentFunctions = NULL;
-SymbolEntry *currentParameter = NULL;
-SymbolEntry *lastParameter = NULL;
 
 nDims currentSizeDimensions = NULL;
 
@@ -453,7 +451,7 @@ int hasReturn = 0;
 int hasexit = 0;
 int isCall = 0;
 
-void ast_sem(ast t)
+void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
 {
   if (t==NULL){
     return;
@@ -461,13 +459,13 @@ void ast_sem(ast t)
   switch (t->k){
   case SEQ:
   {
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     return;
   }
   case HEADER:
     printf("%s\n",t->u.header.s);
-    ast_sem(t->u.header.fpar);
+    ast_sem(t->u.header.fpar,NULL,NULL);
     return;
   case DEF:
   {
@@ -492,8 +490,8 @@ void ast_sem(ast t)
       f->prev = currentFunctions;
       f->name = t->u.def.s;
       currentFunctions = f;
-      ast_sem(t->u.def.local);
-      ast_sem(t->u.def.block);
+      ast_sem(t->u.def.local,NULL,NULL);
+      ast_sem(t->u.def.block,NULL,NULL);
       t->u.def.numVars=currentScope->negOffset;
       closeScope();
       free(f);
@@ -509,11 +507,11 @@ void ast_sem(ast t)
       f->name = t->u.def.s;
       currentFunctions = f;
       functionParam=1;
-      ast_sem(t->u.def.header);
+      ast_sem(t->u.def.header,NULL,NULL);
       functionParam=0;
       endFunctionHeader(e,t->u.def.t);
-      ast_sem(t->u.def.local);
-      ast_sem(t->u.def.block);
+      ast_sem(t->u.def.local,NULL,NULL);
+      ast_sem(t->u.def.block,NULL,NULL);
       t->u.def.numVars = currentScope->negOffset;
       closeScope();
       if(t->u.def.t != typeVoid && hasReturn==0)
@@ -549,7 +547,7 @@ void ast_sem(ast t)
     f->name = t->u.decl.id;
     currentFunctions = f;
     functionParam=1;
-    ast_sem(t->u.decl.right);
+    ast_sem(t->u.decl.right,NULL,NULL);
     functionParam=0;
     endFunctionHeader(f->e,t->u.decl.t);
     closeScope();
@@ -559,13 +557,13 @@ void ast_sem(ast t)
     return;
   }
   case FPAR:
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     return;
   case FTYPE:
     if(t->u.ftype.ty != NULL)
     {
-      ast_sem(t->u.ftype.ty);
+      ast_sem(t->u.ftype.ty,NULL,NULL);
     }
     else if(t->u.ftype.ref !=0)
     {
@@ -576,7 +574,7 @@ void ast_sem(ast t)
     {
       ref=1;
       tid = t->u.ftype.t;
-      ast_sem(t->u.ftype.right);
+      ast_sem(t->u.ftype.right,NULL,NULL);
       if(arraySize!=0)
       {
         Type temp = typeArray(arraySize,t->u.ftype.t);
@@ -593,8 +591,8 @@ void ast_sem(ast t)
   case VAR:
   {
     linecount = t->linenumber;
-    ast_sem(t->u.block.right);
-    ast_sem(t->u.block.left);
+    ast_sem(t->u.block.right,NULL,NULL);
+    ast_sem(t->u.block.left,NULL,NULL);
     currentSizeDimensions = NULL;
     arraySize = 0;
     ref = 0;
@@ -634,10 +632,10 @@ void ast_sem(ast t)
       }
     }
     currentDims++;
-    ast_sem(t->u.array.right);
+    ast_sem(t->u.array.right,NULL,NULL);
     return;
   case TYPE:
-    ast_sem(t->u.type.right);
+    ast_sem(t->u.type.right,NULL,NULL);
     if(arraySize!=0)
     {
       ref=1;
@@ -666,7 +664,7 @@ void ast_sem(ast t)
     {
       newVariable(t->u.idseq.id , tid);
     }
-    ast_sem(t->u.idseq.right);
+    ast_sem(t->u.idseq.right,NULL,NULL);
     return;
   case ID:
   {
@@ -699,7 +697,7 @@ void ast_sem(ast t)
   }
   case ARRAYL:
     currentDims++;
-    ast_sem(t->u.arrayl.left);
+    ast_sem(t->u.arrayl.left,NULL,NULL);
     if (t->u.arrayl.left->k == STRING)
     {
       if (currentDims > 1)
@@ -734,7 +732,7 @@ void ast_sem(ast t)
         t->u.arrayl.t = t->u.arrayl.left->u.arrayl.t;
       }
     }
-    ast_sem(t->u.arrayl.right);
+    ast_sem(t->u.arrayl.right,NULL,NULL);
     Type right = getType(t->u.arrayl.right);
     if (!equalType(right, typeInteger))
     {
@@ -744,94 +742,94 @@ void ast_sem(ast t)
     
   case PLUS:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,0,"operator mismatch in +");
     return;
   case MINUS:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,0,"operator mismatch in -");
     return;
   case DIV:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,0,"operator mismatch in /");
     return;
   case MULT:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,0,"operator mismatch in *");
     return;
   case MOD:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,0,"operator mismatch in %");
     return;
   case EQ:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,1,"operator mismatch in =");
     return;
   case LT:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,1,"operator mismatch in <");
     return;
   case GT:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,1,"operator mismatch in >");
     return;
   case GE:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,1,"operator mismatch in >=");
     return;
   case LE:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,1,"operator mismatch in <=");
     return;
   case NE:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,1,"operator mismatch in <>");
     return;
   case UMIN:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,0,"operator mismatch in -");
     return;
   case UPL:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,0,"operator mismatch in +");
     return;
   case IF:
     linecount = t->linenumber;
-    ast_sem(t->u.uif.cond);
-    ast_sem(t->u.uif.block);
-    ast_sem(t->u.uif.elseif);
-    ast_sem(t->u.uif.elseb);
+    ast_sem(t->u.uif.cond,NULL,NULL);
+    ast_sem(t->u.uif.block,NULL,NULL);
+    ast_sem(t->u.uif.elseif,NULL,NULL);
+    ast_sem(t->u.uif.elseb,NULL,NULL);
     return;
   case ELIF:
     linecount = t->linenumber;
-    ast_sem(t->u.elif.cond);
-    ast_sem(t->u.elif.block);
-    ast_sem(t->u.elif.next);
+    ast_sem(t->u.elif.cond,NULL,NULL);
+    ast_sem(t->u.elif.block,NULL,NULL);
+    ast_sem(t->u.elif.next,NULL,NULL);
     return;
   case LOOP:
   {
@@ -840,7 +838,7 @@ void ast_sem(ast t)
     te->id = t->u.loop.id;
     te->next = currentLoops;
     currentLoops = te;
-    ast_sem(t->u.loop.block);
+    ast_sem(t->u.loop.block,NULL,NULL);
     loopnumber--;
     te = currentLoops;
     currentLoops = te->next;
@@ -917,37 +915,37 @@ void ast_sem(ast t)
   }
   case ASSI:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = checkMismatch(t->u.block.left, t->u.block.right,0,"mismatch in assignment");
     return;
   case AND:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = condMismatch(t->u.block.left, t->u.block.right,"and mismatch");
     return;
   case OR:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = condMismatch(t->u.block.left, t->u.block.right,"or mismatch");
     return;
   case LOR:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = logicalMismatch(t->u.block.left, t->u.block.right,"Lor mismatch");
     return;
   case LAND:
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.left,NULL,NULL);
+    ast_sem(t->u.block.right,NULL,NULL);
     t->u.block.t = logicalMismatch(t->u.block.left, t->u.block.right,"Land mismatch");
     return;
    case LNOT:{
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
+    ast_sem(t->u.block.left,NULL,NULL);
     Type left = getType(t->u.block.left);
     if (equalType(left, typeChar))
     {
@@ -961,7 +959,7 @@ void ast_sem(ast t)
   }
   case NOT:{
     linecount = t->linenumber;
-    ast_sem(t->u.block.left);
+    ast_sem(t->u.block.left,NULL,NULL);
     Type left = getType(t->u.block.left);
     if (equalType(left, typeBoolean))
     {
@@ -975,9 +973,9 @@ void ast_sem(ast t)
   }
   case KOMMA:{
     isCall = 1;
-    ast_sem(t->u.block.left);
+    ast_sem(t->u.block.left,NULL,NULL);
     isCall = 0;
-    printf("Heelo\n");
+    // printf("Heelo\n");
     if(currentParameter!=NULL)
     {
       // printf("%d\n", currentParameter->u.eParameter.type);
@@ -988,25 +986,25 @@ void ast_sem(ast t)
       parameterMismatch(currentParameter->u.eParameter.type, t->u.block.left,"Parameter mismatch");
       currentParameter = currentParameter->u.eParameter.next;
     }
-    ast_sem(t->u.block.right);
+    ast_sem(t->u.block.right,currentParameter,lastParameter);
     return;
   }
   case FUNCCALL:{
     linecount = t->linenumber;
     SymbolEntry *e = lookupFunc(t->u.funccall.s);
     t->u.funccall.t = e->u.eFunction.resultType;
-    currentParameter = e->u.eFunction.firstArgument;
-    if (currentParameter !=NULL && t->u.funccall.fpar == NULL) 
+    SymbolEntry* currentPar = e->u.eFunction.firstArgument;
+    if (currentPar !=NULL && t->u.funccall.fpar == NULL) 
     {
       error ("Different number of parameters");
     }
-    else if (currentParameter ==NULL && t->u.funccall.fpar != NULL)
+    else if (currentPar ==NULL && t->u.funccall.fpar != NULL)
     {
       error ("Different number of parameters");
     }
-    lastParameter = e->u.eFunction.lastArgument;
+    SymbolEntry* lastPar = e->u.eFunction.lastArgument;
     printf("Func Call with name %s\n",t->u.funccall.s);
-    ast_sem(t->u.funccall.fpar);
+    ast_sem(t->u.funccall.fpar,currentPar,lastPar);
     return;
   }
   case PROCCALL:{
@@ -1017,24 +1015,24 @@ void ast_sem(ast t)
       linecount = t->linenumber;
       error("Procedure call with return type");
     }
-    currentParameter = e->u.eFunction.firstArgument;
-    if (currentParameter !=NULL && t->u.proccall.block == NULL) 
+    SymbolEntry* currentPar = e->u.eFunction.firstArgument;
+    if (currentPar !=NULL && t->u.proccall.block == NULL) 
     {
       error ("Different number of parameters");
     }
-    else if (currentParameter ==NULL && t->u.proccall.block != NULL)
+    else if (currentPar ==NULL && t->u.proccall.block != NULL)
     {
       error ("Different number of parameters");
     }
-    lastParameter = e->u.eFunction.lastArgument;
+    SymbolEntry* lastPar = e->u.eFunction.lastArgument;
     printf("Proc Call with name %s\n",t->u.proccall.id);
-    ast_sem(t->u.proccall.block);
+    ast_sem(t->u.proccall.block,currentPar,lastPar);
     return;
   }
   case RETURN:
   {
     hasReturn +=1;
-    ast_sem(t->u.ret.right);
+    ast_sem(t->u.ret.right,NULL,NULL);
     linecount = t->linenumber;
     if (currentFunctions != NULL && currentFunctions->e != NULL)
     {

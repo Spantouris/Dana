@@ -300,7 +300,7 @@ int main(int argc, char *argv[])
 	if (yyparse()) return 1;
 	printf("Parsing was successful.\n");
 	initSymbolTable(997);
-	ast_sem(t);
+	ast_sem(t,NULL,NULL);
 	printf("Semantic was successful.\n");
 	ast_llvm(t);
 	//ast_run(t);
