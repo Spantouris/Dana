@@ -31,6 +31,8 @@ http://llvm.org/doxygen/group__LLVMCCoreValueConstantScalar.html
 TODO
 
 Semantic : Funcall in funcall in funcall......ha(ha(ha(((()))))) ------> Done
+LLVM : Matching names in parameters -------> Done
 LLVM : Size of array [] in parameters
-LLVM : Matching names in parameters
 LLVM & SEM : writestring,readinterget..
+
+Check if recursion is ok!!!

@@ -1,15 +1,15 @@
 def only
   var x is int[10][10]
-  def ke: m as int[][10][3]
+  def ke: m as int[20][10][3]
   	var k is int
   	k := 10
   	exit
   var y is int[20][10][3]
   decl ha is int: w as int
   var z is int  
-  def ho is int: y2 as int, z2 as byte 	
+  def ho is byte: y2 as ref int, z2 as byte 
   	y2 := 10
- 	return : z
+ 	return : z2
   var w is byte
   var l is int[20]
   def ha is int: w as int
