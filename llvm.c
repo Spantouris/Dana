@@ -524,13 +524,15 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     // Change Type
     if(t->u.idseq.t == typeInteger)
     {
-      global=  LLVMAddGlobal(mod,LLVMInt32Type(),newname);
-      LLVMSetInitializer(global,constant32Int(0));
+      global=  LLVMBuildArrayAlloca(Builder,LLVMInt32Type(),constant32Int(0),newname);
+      // global =  LLVMAddGlobal(mod,LLVMInt32Type(),newname);
+      // LLVMSetInitializer(global,constant32Int(0));
     }
     else if(t->u.idseq.t == typeChar)
     {
-      global =  LLVMAddGlobal(mod,LLVMInt8Type(),newname);
-      LLVMSetInitializer(global,constant8Int(0));
+      global=  LLVMBuildArrayAlloca(Builder,LLVMInt8Type(),constant8Int(0),newname);
+      // global =  LLVMAddGlobal(mod,LLVMInt8Type(),newname);
+      // LLVMSetInitializer(global,constant8Int(0));
     }
     else
     {
@@ -562,10 +564,11 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {
         error("Internal error llvm.c idseq");
       }      
-      global =  LLVMAddGlobal(mod,arrayType,newname);
-      LLVMSetInitializer(global,initialize);
+      // global =  LLVMAddGlobal(mod,arrayType,newname);
+      LLVMBuildArrayAlloca(Builder,arrayType,initialize,newname);
+      // LLVMSetInitializer(global,initialize);
     }
-    LLVMSetLinkage(global,LLVMPrivateLinkage);
+    // LLVMSetLinkage(global,LLVMPrivateLinkage);
     ast_compile(t->u.idseq.right,NULL,NULL,NULL,NULL);
     return NULL;
   }
