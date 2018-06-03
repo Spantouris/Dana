@@ -13,7 +13,7 @@ static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int
   switch (k) {
     case STRING:
       p->u.string.st = s;
-      p->u.string.t = typeChar;
+      p->u.string.t = typeArray(strlen(s),typeChar);
       break;
     case CONSTANT:
       p->u.constant.ch = ch;

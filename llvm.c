@@ -231,6 +231,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
           funcTemp = funcTemp->next;
         }
       }
+      while(headParamList!=NULL)
+      {
+        currentParamList = headParamList;
+        headParamList = headParamList->next;
+        free(currentParamList);
+      }
       currentParamList = NULL;
       headParamList = NULL;
 
@@ -306,6 +312,13 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         tempParam = tempParam->next;
       }
       ret = LLVMFunctionType(retu,indices,currentParamList->id+1,0);
+
+      while(headParamList != NULL)
+      {
+        currentParamList = headParamList;
+        headParamList = headParamList->next;
+        free(currentParamList);
+      }
       currentParamList = NULL;
       headParamList = NULL;
     }
@@ -1068,6 +1081,22 @@ void ast_llvm (ast t)
 
   LLVMBuildRetVoid(Builder);
 
+  while(allVariables!=NULL)
+  {
+    AlloLLVM temp = allVariables;
+    allVariables = allVariables->next;
+    free(temp);
+  }
+
+  char** message = NULL;
+  if(LLVMVerifyModule(mod,LLVMPrintMessageAction,message))
+  {
+    printf("%s\n",*message);
+    printf("%s\n",LLVMPrintModuleToString(mod));
+    return;
+  }
+  // LLVMRunPassManager(fpm,mod);
+  // LLVMFinalizeFunctionPassManager(fpm);
   printf("%s\n",LLVMPrintModuleToString(mod));
 
   return;

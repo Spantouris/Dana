@@ -5,7 +5,7 @@ def only
   	k := 10
   	exit
   var y is int[20][10][3]
-  decl ha is int
+  decl ha is int: w as int[5]
   var z is int  
   def ho: y2 as int
   	writeInteger : y2
@@ -13,12 +13,12 @@ def only
   		exit
   	ho : y2 -1
   	writeInteger : y2
- 	exit
   var w is byte
   var l is int[20]
-  def ha is int
+  def ha is int: w as int[5]
     var n is int
-    "HAHA"[2] := 'a'
+    #"HAHA"[3] := 'a'
+    w[2] := 5
     return : 1
   z := 0
   ke : y
