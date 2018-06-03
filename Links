@@ -32,6 +32,7 @@ TODO
 
 Semantic : Funcall in funcall in funcall......ha(ha(ha(((()))))) ------> Done
 LLVM : Matching names in parameters -------> Done
+LLVM : Alloca instead of globals ---------> Done
 LLVM : Size of array [] in parameters
 LLVM & SEM : writestring,readinterget..
 
