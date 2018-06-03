@@ -277,6 +277,24 @@ SymbolEntry * lookupFunc(char * s) {
   SymbolEntry *e = lookupEntry(s, LOOKUP_ALL_SCOPES, false);
   if(e==NULL)
   {
+    if(strcmp(s,"writeInteger")==0)
+    {
+      SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+      e->id = "writeInteger";
+      e->nestingLevel = 1;
+      e->u.eFunction.isForward = true;
+      e->u.eFunction.resultType = typeVoid;
+
+      SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+      param->id = "n";
+      param->u.eParameter.type = typeInteger;
+      param->u.eParameter.next = NULL;
+      param->u.eParameter.mode = PASS_BY_VALUE;
+
+      e->u.eFunction.firstArgument = param;
+      e->u.eFunction.lastArgument = param;
+      return e;
+    }
     error("Function with name %s doesn't exist",s);
   }
   else
@@ -672,26 +690,57 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
     SymbolEntry *e = lookup(t->u.identifier.id);
     t->u.identifier.t = e->u.eVariable.type;
     currentVariable=e;
-    if(e->u.eVariable.type->kind == TYPE_ARRAY)
+    if(e->entryType == ENTRY_VARIABLE)
     {
-      if(currentDims != e->u.eVariable.type->dimensions)
+      if(e->u.eVariable.type->kind == TYPE_ARRAY)
       {
-        if(isCall && currentDims !=0)
-          error("Dimensions mismatch");
+        if(currentDims != e->u.eVariable.type->dimensions)
+        {
+          if(isCall && currentDims !=0)
+            error("Dimensions mismatch");
+        }
+      }
+      else if(e->u.eVariable.type->kind == TYPE_IARRAY)
+      {
+        if(currentDims != e->u.eVariable.type->dimensions)
+        {
+          if(isCall && currentDims !=0)
+            error("Dimensions mismatch");
+        }
+      }
+      else if(currentDims!=0)
+      {
+          error("Variable is not an array");
       }
     }
-    else if(e->u.eVariable.type->kind == TYPE_IARRAY)
+    else if(e->entryType == ENTRY_PARAMETER)
     {
-      if(currentDims != e->u.eVariable.type->dimensions)
+      if(e->u.eParameter.type->kind == TYPE_ARRAY)
       {
-        if(isCall && currentDims !=0)
-          error("Dimensions mismatch");
+        if(currentDims != e->u.eParameter.type->dimensions)
+        {
+          if(isCall && currentDims !=0)
+            error("Dimensions mismatch");
+        }
+      }
+      else if(e->u.eParameter.type->kind == TYPE_IARRAY)
+      {
+        if(currentDims != e->u.eParameter.type->dimensions)
+        {
+          if(isCall && currentDims !=0)
+            error("Dimensions mismatch");
+        }
+      }
+      else if(currentDims!=0)
+      {
+          error("Variable is not an array");
       }
     }
-    else if(currentDims!=0)
+    else
     {
-        error("Variable is not an array");
+      error("Function in assignment");
     }
+    
     currentDims = 0;
     return;
   }
@@ -718,13 +767,27 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
 
       if(t->u.arrayl.left->k == ID)
       {
-        if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
+        if(currentVariable->entryType == ENTRY_VARIABLE)
         {
-          t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;
+          if(currentVariable->u.eVariable.type->kind==TYPE_IARRAY)
+          {
+            t->u.arrayl.t = currentVariable->u.eVariable.type->refType->refType;
+          }
+          else
+          {
+            t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+          }          
         }
-        else
+        else if(currentVariable->entryType == ENTRY_PARAMETER)
         {
-          t->u.arrayl.t = currentVariable->u.eVariable.type->refType;
+          if(currentVariable->u.eParameter.type->kind==TYPE_IARRAY)
+          {
+            t->u.arrayl.t = currentVariable->u.eParameter.type->refType->refType;
+          }
+          else
+          {
+            t->u.arrayl.t = currentVariable->u.eParameter.type->refType;
+          }
         }
       }
       else

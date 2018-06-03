@@ -989,6 +989,13 @@ void ast_llvm (ast t)
 
   LLVMTypeRef ret = LLVMFunctionType(LLVMVoidType(),NULL,0,0);
 
+  LLVMTypeRef* int32 = malloc(sizeof(LLVMTypeRef));
+  int32[0] = LLVMInt32Type();
+
+  LLVMTypeRef retInt = LLVMFunctionType(LLVMVoidType(),int32,1,0);
+
+  LLVMAddFunction(mod,"writeInteger",retInt);
+
   func = LLVMAddFunction(mod,"main",ret);
 
   mainBlock = LLVMAppendBasicBlock(func,"entry");
