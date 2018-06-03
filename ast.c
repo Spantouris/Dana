@@ -273,29 +273,92 @@ SymbolEntry * lookup(char * s) {
   return lookupEntry(s, LOOKUP_ALL_SCOPES, true);
 }
 
+SymbolEntry* libraryReturn(char *s)
+{
+  // Write Functions
+  if(strcmp(s,"writeInteger")==0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "writeInteger";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeVoid;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    param->id = "n";
+    param->u.eParameter.type = typeInteger;
+    param->u.eParameter.next = NULL;
+    param->u.eParameter.mode = PASS_BY_VALUE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param;
+    return e;
+  }
+  else if(strcmp(s,"writeChar") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "writeChar";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeVoid;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    param->id = "b";
+    param->u.eParameter.type = typeChar;
+    param->u.eParameter.next = NULL;
+    param->u.eParameter.mode = PASS_BY_VALUE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param;
+    return e;
+  }
+  else if(strcmp(s,"writeByte") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "writeByte";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeVoid;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    param->id = "b";
+    param->u.eParameter.type = typeChar;
+    param->u.eParameter.next = NULL;
+    param->u.eParameter.mode = PASS_BY_VALUE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param;
+    return e;
+  }
+  else if(strcmp(s,"writeString") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "writeString";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeVoid;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    param->id = "s";
+    param->u.eParameter.type = typeIArray(typeChar);
+    param->u.eParameter.next = NULL;
+    param->u.eParameter.mode = PASS_BY_REFERENCE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param;
+    return e;
+  }
+  return NULL;
+}
+
 SymbolEntry * lookupFunc(char * s) {
   SymbolEntry *e = lookupEntry(s, LOOKUP_ALL_SCOPES, false);
   if(e==NULL)
   {
-    if(strcmp(s,"writeInteger")==0)
-    {
-      SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
-      e->id = "writeInteger";
-      e->nestingLevel = 1;
-      e->u.eFunction.isForward = true;
-      e->u.eFunction.resultType = typeVoid;
-
-      SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
-      param->id = "n";
-      param->u.eParameter.type = typeInteger;
-      param->u.eParameter.next = NULL;
-      param->u.eParameter.mode = PASS_BY_VALUE;
-
-      e->u.eFunction.firstArgument = param;
-      e->u.eFunction.lastArgument = param;
-      return e;
-    }
-    error("Function with name %s doesn't exist",s);
+    e = libraryReturn(s);
+    if(e==NULL)
+      error("Function with name %s doesn't exist",s);
+    return e;
   }
   else
   {
@@ -579,6 +642,7 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
     ast_sem(t->u.block.right,NULL,NULL);
     return;
   case FTYPE:
+  {
     if(t->u.ftype.ty != NULL)
     {
       ast_sem(t->u.ftype.ty,NULL,NULL);
@@ -606,6 +670,7 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
       }
     }
     return;
+  }
   case VAR:
   {
     linecount = t->linenumber;
@@ -719,7 +784,9 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
       {
         if(currentDims != e->u.eParameter.type->dimensions)
         {
-          if(isCall && currentDims !=0)
+          if(isCall && currentDims ==0)
+            ;
+          else
             error("Dimensions mismatch");
         }
       }
@@ -727,7 +794,9 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
       {
         if(currentDims != e->u.eParameter.type->dimensions)
         {
-          if(isCall && currentDims !=0)
+          if(isCall && currentDims ==0)
+            ;
+          else
             error("Dimensions mismatch");
         }
       }
@@ -782,7 +851,14 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
         {
           if(currentVariable->u.eParameter.type->kind==TYPE_IARRAY)
           {
-            t->u.arrayl.t = currentVariable->u.eParameter.type->refType->refType;
+            if(currentVariable->u.eParameter.type->refType->refType == NULL)
+            {
+              t->u.arrayl.t = currentVariable->u.eParameter.type->refType;
+            }
+            else
+            {
+              t->u.arrayl.t = currentVariable->u.eParameter.type->refType->refType;
+            }
           }
           else
           {

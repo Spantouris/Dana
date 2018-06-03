@@ -322,10 +322,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case FTYPE:
   {
-    if(t->u.ftype.ref !=0)
+    if(t->u.ftype.ref)
     {
       byref = 1;
-    }    
+    }
     return NULL;  
   }
   case EXIT:
@@ -479,25 +479,43 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       }
       else
       {
+        newParam->by_ref = 1;
+        byref = 1;
         if(t->u.idseq.t->refType == typeInteger)
         {
-          newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
           newParam->is_array = 1;
+          if(t->u.idseq.t->kind == TYPE_IARRAY)
+          {
+            newParam->value = LLVMPointerType(LLVMInt32Type(),0);
+          }
+          else
+          {
+            newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+          }
         }
         else if(t->u.idseq.t->refType == typeChar)
         {
           newParam->is_array = 1;
-          newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
+          if(t->u.idseq.t->kind == TYPE_IARRAY)
+          {
+            newParam->value = LLVMPointerType(LLVMInt8Type(),0);
+          }
+          else
+          {
+            newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
+          }
         }
         else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeInteger)
         {          
           newParam->is_array = 1;
-          newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+          // newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+          newParam->value = LLVMPointerType(LLVMInt32Type(),0);
         }
         else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeChar)
         {
           newParam->is_array = 1;
-          newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
+          // newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
+          newParam->value = LLVMPointerType(LLVMInt8Type(),0);
         }
         else
         {
@@ -508,10 +526,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
       if(byref)
       {
+        printf("Parameter id: %s",t->u.idseq.id);
         newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_REFERENCE,currentLLVMFunctions->e);
       }
       else
       {
+        printf("Parameter id with value: %s",t->u.idseq.id);
         newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_VALUE,currentLLVMFunctions->e);
       }
 
@@ -615,7 +635,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     LLVMValueRef getVariable = NULL;
     if(e->entryType != ENTRY_PARAMETER || (e->entryType == ENTRY_PARAMETER && e->u.eParameter.mode == PASS_BY_VALUE))
     {
-      char* newname = makeNewName(tempFunc->name,t->u.identifier.id);  
+      char* newname = makeNewName(tempFunc->name,t->u.identifier.id);
       // getVariable = LLVMGetNamedGlobal(mod,newname);      
       AlloLLVM temp = allVariables;
       while(strcmp(newname,temp->name)!=0)
