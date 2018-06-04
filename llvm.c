@@ -205,12 +205,11 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
         while(param != NULL)
         {
-          if(symbolParam->u.eParameter.mode != PASS_BY_REFERENCE && symbolParam->u.eParameter.type->kind != TYPE_IARRAY  
-                                                                && symbolParam->u.eParameter.type->kind != TYPE_ARRAY)
+          char* newname = makeNewName(currentLLVMFunctions->name,symbolParam->id);
+          LLVMValueRef glo = NULL;
+          if(symbolParam->u.eParameter.mode != PASS_BY_REFERENCE && funcTemp->is_array == 0)
           {
-            char* newname = makeNewName(currentLLVMFunctions->name,symbolParam->id);
             // LLVMValueRef glo = LLVMGetNamedGlobal(mod,newname);
-            LLVMValueRef glo = NULL;
             if(symbolParam->u.eParameter.type == typeInteger)
             {
               glo = LLVMBuildArrayAlloca(Builder,funcTemp->value,constant32Int(0),newname);
@@ -221,24 +220,30 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
             }
             LLVMBuildStore(Builder,param,glo);                      
             AlloLLVM newVar = malloc(sizeof(struct allocaLLVM));
-            newVar->value = glo;
+            newVar->value = glo; 
             newVar->name = newname;
             newVar->next = allVariables;
             allVariables = newVar;
+          }   
+          else if(symbolParam->u.eParameter.mode == PASS_BY_REFERENCE && funcTemp->is_array ==1)
+          {
+            glo = LLVMGetNamedGlobal(mod,newname);            
+            LLVMBuildStore(Builder,param,glo);   
+            printf("Helloololo");
           }
           symbolParam = symbolParam->u.eParameter.next;
           param = LLVMGetNextParam(param);    
-          funcTemp = funcTemp->next;
+          funcTemp = funcTemp->next;       
         }
-      }
-      while(headParamList!=NULL)
-      {
-        currentParamList = headParamList;
-        headParamList = headParamList->next;
-        free(currentParamList);
-      }
-      currentParamList = NULL;
-      headParamList = NULL;
+        while(headParamList!=NULL)
+        {
+          currentParamList = headParamList;
+          headParamList = headParamList->next;
+          free(currentParamList);
+        }
+        currentParamList = NULL;
+        headParamList = NULL;
+      }     
 
       ast_compile(t->u.def.local,NULL,NULL,NULL,NULL);
       ast_compile(t->u.def.block,NULL,NULL,NULL,NULL);
@@ -448,6 +453,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     if(funcParam)
     {
       ParLLVM newParam = malloc(sizeof(struct paramLLVM));
+      newParam->is_array = 0;
       if(byref)
       {
         newParam->by_ref = 1;
@@ -494,16 +500,26 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {
         newParam->by_ref = 1;
         byref = 1;
+        LLVMValueRef init = NULL;
         if(t->u.idseq.t->refType == typeInteger)
         {
           newParam->is_array = 1;
           if(t->u.idseq.t->kind == TYPE_IARRAY)
           {
-            newParam->value = LLVMPointerType(LLVMInt32Type(),0);
+            newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+            // newParam->value = LLVMPointerType(LLVMInt32Type(),0);
+            init = LLVMConstArray(LLVMInt32Type(),NULL,0);
           }
           else
           {
             newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+
+            LLVMValueRef* inits = malloc(sizeof(LLVMInt32Type()) * t->u.idseq.t->size);
+            for(int i=0;i < t->u.idseq.t->size;i++)
+            {
+              inits[i] = constant32Int(0);
+            }
+            init = LLVMConstArray(LLVMInt32Type(),inits,t->u.idseq.t->size);
           }
         }
         else if(t->u.idseq.t->refType == typeChar)
@@ -511,36 +527,52 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
           newParam->is_array = 1;
           if(t->u.idseq.t->kind == TYPE_IARRAY)
           {
-            newParam->value = LLVMPointerType(LLVMInt8Type(),0);
+            newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
+
+            // newParam->value = LLVMPointerType(LLVMInt8Type(),0);
+            init = LLVMConstArray(LLVMInt8Type(),NULL,0);
           }
           else
           {
             newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
+
+            LLVMValueRef* inits = malloc(sizeof(LLVMInt8Type()) * t->u.idseq.t->size);
+            for(int i=0;i < t->u.idseq.t->size;i++)
+            {
+              inits[i] = constant32Int(0);
+            }
+            init = LLVMConstArray(LLVMInt8Type(),inits,t->u.idseq.t->size);
           }
         }
         else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeInteger)
         {          
           newParam->is_array = 1;
-          // newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
-          newParam->value = LLVMPointerType(LLVMInt32Type(),0);
+          newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+          // newParam->value = LLVMPointerType(LLVMInt32Type(),0);
+          init = LLVMConstArray(LLVMInt32Type(),NULL,0);
         }
         else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeChar)
         {
           newParam->is_array = 1;
-          // newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
-          newParam->value = LLVMPointerType(LLVMInt8Type(),0);
+          newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
+          // newParam->value = LLVMPointerType(LLVMInt8Type(),0);
+          init = LLVMConstArray(LLVMInt8Type(),NULL,0);
         }
         else
         {
           // printf("%d",t->u.idseq.t);
           error("Internal error llvm.c idseq");
         }      
+        char* newname = makeNewName(currentLLVMFunctions->name,t->u.idseq.id);
+        LLVMValueRef global =  LLVMAddGlobal(mod,newParam->value,newname);
+        LLVMSetInitializer(global,init);
+        LLVMSetLinkage(global,LLVMPrivateLinkage);
       }
 
       if(byref)
       {
         printf("Parameter id: %s",t->u.idseq.id);
-        newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_REFERENCE,currentLLVMFunctions->e);
+        newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_REFERENCE,currentLLVMFunctions->e);        
       }
       else
       {
@@ -659,16 +691,24 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     }
     else
     {
-      LLVMValueRef getFunc = LLVMGetNamedFunction(mod,tempFunc->name);
-      LLVMValueRef param = LLVMGetFirstParam(getFunc);
-      SymbolEntry* symbolParam = tempFunc->e->u.eFunction.firstArgument;
-
-      while(symbolParam!=e)
-      { 
-        symbolParam = symbolParam->u.eParameter.next;
-        param = LLVMGetNextParam(param);
+      if(e->u.eParameter.mode == PASS_BY_REFERENCE && (e->u.eParameter.type->kind == TYPE_IARRAY || e->u.eParameter.type->kind == TYPE_ARRAY))
+      {
+        char* newname = makeNewName(tempFunc->name,t->u.identifier.id);
+        getVariable = LLVMGetNamedGlobal(mod,newname);
       }
-      getVariable = param;
+      else
+      {
+        LLVMValueRef getFunc = LLVMGetNamedFunction(mod,tempFunc->name);
+        LLVMValueRef param = LLVMGetFirstParam(getFunc);
+        SymbolEntry* symbolParam = tempFunc->e->u.eFunction.firstArgument;
+
+        while(symbolParam!=e)
+        { 
+          symbolParam = symbolParam->u.eParameter.next;
+          param = LLVMGetNextParam(param);
+        }
+        getVariable = param;
+      }
     }
     if(assignment)
     {
@@ -693,6 +733,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       indices[0] = constant32Int(0);
       indices[1] = value;
       LLVMValueRef stringElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"string_pointer");
+      // LLVMValueRef stringElem = LLVMBuildExtractElement(Builder,variable,value,"string_pointer");
       if(startedAssi == 0)
       {
         return LLVMBuildLoad(Builder,stringElem,"string_elem");
@@ -770,8 +811,11 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       }
       indices[1] = value;
       LLVMValueRef arrayElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
+      // LLVMValueRef arrayElem = LLVMBuildExtractValue(Builder,variable,value,"pointer_array");
       if(startedAssi == 0)
       {
+        // LLVMValueRef arrayElem = LLVMBuildExtractElement(Builder,variable,value,"pointer_array");
+        // return arrayElem;
         return LLVMBuildLoad(Builder,arrayElem,"tempLoad");
       }
       return arrayElem;
@@ -1098,6 +1142,6 @@ void ast_llvm (ast t)
   // LLVMRunPassManager(fpm,mod);
   // LLVMFinalizeFunctionPassManager(fpm);
   printf("%s\n",LLVMPrintModuleToString(mod));
-
+  LLVMDisposeModule(mod);
   return;
 }

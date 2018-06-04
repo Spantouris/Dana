@@ -5,22 +5,21 @@ def only
   	k := 10
   	exit
   var y is int[20][10][3]
-  decl ha is int: w as int[5]
   var z is int  
   def ho: y2 as int
   	writeInteger : y2
-  	if y2 = 0:
-  		exit
   	ho : y2 -1
   	writeInteger : y2
+    exit
   var w is byte
   var l is int[20]
-  def ha is int: w as int[5]
+  def ha is int: w as int[]
     var n is int
-    #"HAHA"[3] := 'a'
-    w[2] := 5
+    "HAHA"[3] := 'a'
+    w[10] := 10
     return : 1
+  l[5] := 10
   z := 0
   ke : y
   ho : 10
-  #y[10][2][3] := ha(ha(z))
+  #y[10][2][3] := ha(l)
