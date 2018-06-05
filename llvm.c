@@ -479,11 +479,13 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case STRING:
   {
-    LLVMValueRef global = LLVMAddGlobal(mod, LLVMArrayType(LLVMInt8Type(), strlen(t->u.string.st)), "string");
+    printf("%s\n", t->u.string.st);
+    printf("HAHAHA\talllfla\n");
+    LLVMValueRef global = LLVMBuildGlobalString(Builder, t->u.string.st, "string");
 
-    LLVMSetLinkage(global, LLVMPrivateLinkage);
+    // LLVMSetLinkage(global, LLVMPrivateLinkage);
 
-    LLVMSetInitializer(global, LLVMConstString(t->u.string.st,strlen(t->u.string.st),true));
+    // LLVMSetInitializer(global, LLVMConstString(t->u.string.st,strlen(t->u.string.st),true));
 
     return global;
   }

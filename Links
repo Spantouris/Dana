@@ -39,7 +39,7 @@ LLVM : Problem with array w as parameters ------> Done with global arrays
 LLVM : Size of array [] in proccall and funccall  ------> Done
 LLVM : Size of array[][12] in mul because temp->size is NULL --------> Done
 
-LLVm : returns checks with verify and exit checks
-
+LLVM and Semantic : returns checks with verify and exit checks 
+Lexer : Escape characters problem
 LLVM : Variables of previous scope with alloca....
-LLVM & SEM : writestring,readinterget..
+LLVM & SEM : writestring,readinteger..

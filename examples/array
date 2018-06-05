@@ -16,7 +16,7 @@ def only
   var p is int[20][20][30]
   def ha is int: w as int[][20][30]
     var n is int
-    #"HAHA"[3] := 'a'
+    "HAHAaf\thahaah\n"[3] := 'a'
     writeInteger : w[99][10][30]
     w[99][10][20] := 20
     writeInteger : w[99][10][30] 
