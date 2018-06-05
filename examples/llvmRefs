@@ -1,0 +1,16 @@
+def hello
+	var x is int
+	var y is int
+	var z is int
+	def kapa is int: p as ref int , t as int
+		writeInteger : p
+		writeInteger : t
+		#x:= 2
+		p:=5
+		t:=10
+		return : 1
+	x:=2
+	y:=3
+	z := kapa(x,y)
+	writeInteger : x
+	writeInteger : y

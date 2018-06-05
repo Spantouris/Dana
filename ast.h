@@ -90,6 +90,7 @@ typedef struct ast_node
 		{
 			Type t;
 			struct ast_node *left, *right;
+			int isRef;
 		}block;
 
 		struct

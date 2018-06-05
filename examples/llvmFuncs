@@ -1,0 +1,12 @@
+def hello
+	var x is int
+	var y is int
+	var z is int
+	def kapa is int: w as int,k as int
+		var p is int
+		p := 1
+		return: w+k+p
+	x := 3
+	y := 4
+	z := x+y
+	y := kapa(x,y)

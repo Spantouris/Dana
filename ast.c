@@ -1123,7 +1123,15 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
           error("Different number of parameters");
       }
       parameterMismatch(currentParameter->u.eParameter.type, t->u.block.left,"Parameter mismatch");
+      if (currentParameter->u.eParameter.mode == PASS_BY_REFERENCE)
+      {
+        if (currentParameter->u.eParameter.type->kind != TYPE_ARRAY || currentParameter->u.eParameter.type->kind != TYPE_IARRAY)
+        {
+          t->u.block.isRef = 1;
+        }
+      }
       currentParameter = currentParameter->u.eParameter.next;
+
     }
     ast_sem(t->u.block.right,currentParameter,lastParameter);
     return;
