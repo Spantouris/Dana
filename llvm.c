@@ -408,7 +408,13 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       //     }
       //   }  
       // }
-      args[i] = temp->value;
+      // LLVMValueRef LLVMBuildStore(Builder,value,var);
+      // args[i] = LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0);
+      LLVMValueRef kapa = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"kapa");
+      // LLVMPointerType(LLVMInt32Type(),0)
+
+      // args[i] = temp->value;
+      args[i] = kapa;
       temp = temp->next;
       // parameter = parameter->u.eParameter.next;
     }
@@ -503,7 +509,8 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {
         if(byref)
         {
-          newParam->value= LLVMPointerType(LLVMInt8Type(),0);          
+          newParam->value= LLVMPointerType(LLVMInt8Type(),0); 
+
         }
         else
         {
@@ -530,6 +537,8 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
           {
             newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
             newParam->value = LLVMPointerType(newParam->value,0);
+            // LLVMPrintTypeToString(newParam->value);
+
             // init = LLVMConstArray(LLVMInt32Type(),NULL,0);
           }
           else

@@ -8,17 +8,18 @@ def only
   var z is int  
   def ho: y2 as int
   	writeInteger : y2
-    if y2=0: exit
   	ho : y2 -1
   	writeInteger : y2
+    exit
   var w is byte
   var l is int[20]
+  var p is int[100]
   def ha is int: w as int[]
     var n is int
     #"HAHA"[3] := 'a'
-    #writeInteger : w[5]
-    #w[5] := 20
-    #writeInteger : w[5]
+    writeInteger : w[99]
+    w[99] := 20
+    writeInteger : w[99]
     return : 1
   l[5] := 10
   writeInteger : l[5]
@@ -28,3 +29,6 @@ def only
   z := ha(l)
   writeInteger : z
   writeInteger : l[5]
+  p[5]:=10000
+  z := ha(p)
+  writeInteger : p[5]
