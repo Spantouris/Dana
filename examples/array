@@ -12,23 +12,23 @@ def only
   	writeInteger : y2
     exit
   var w is byte
-  var l is int[20]
-  var p is int[100]
-  def ha is int: w as int[]
+  var l is int[20][20][30]
+  var p is int[20][20][30]
+  def ha is int: w as int[][20][30]
     var n is int
     #"HAHA"[3] := 'a'
-    writeInteger : w[99]
-    w[99] := 20
-    writeInteger : w[99]
+    writeInteger : w[99][10][30]
+    w[99][10][20] := 20
+    writeInteger : w[99][10][30] 
     return : 1
-  l[5] := 10
-  writeInteger : l[5]
+  l[5][10][20] := 10
+  writeInteger : l[5][10][20]
   z := 0
   #ke : y
   #ho : 10
   z := ha(l)
   writeInteger : z
-  writeInteger : l[5]
-  p[5]:=10000
+  writeInteger : l[5][10][20]
+  p[5][10][20]:=10000
   z := ha(p)
-  writeInteger : p[5]
+  writeInteger : p[5][10][20]

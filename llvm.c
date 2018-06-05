@@ -398,25 +398,31 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     LLVMValueRef* args = malloc(sizeof(LLVMValueRef)*num_param);
     for (int i=0;i<num_param;i++)
     {
-      // if (parameter->u.eParameter.type->kind != TYPE_ARRAY || parameter->u.eParameter.type->kind != TYPE_IARRAY)
-      // {
-      //   if (parameter->u.eParameter.mode == PASS_BY_REFERENCE)
-      //   {
-      //     if (parameter-> u.eParameter.type == typeInteger)
-      //     {
-      //       temp->value = LLVMBuildIntToPtr(Builder,temp->value,LLVMPointerType(LLVMInt32Type(),0),"toPtr");
-      //     }
-      //   }  
-      // }
-      // LLVMValueRef LLVMBuildStore(Builder,value,var);
-      // args[i] = LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0);
-      LLVMValueRef kapa = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"kapa");
-      // LLVMPointerType(LLVMInt32Type(),0)
-
-      // args[i] = temp->value;
-      args[i] = kapa;
+      if(parameter->u.eParameter.type->kind == TYPE_IARRAY && parameter->u.eParameter.type->refType->kind == TYPE_ARRAY)
+      {
+        if(parameter->u.eParameter.type->refType->refType == typeInteger)
+        {
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"bitcast");
+        }
+        else
+        {
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt8Type(),0),0),"bitcast");
+        }
+      }
+      else if(parameter->u.eParameter.type->kind == TYPE_IARRAY)
+      {        
+        if(parameter->u.eParameter.type->refType == typeInteger)
+        {
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"bitcast");
+        }
+        else
+        {
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt8Type(),0),0),"bitcast");
+        }        
+      }
+      args[i] = temp->value;
       temp = temp->next;
-      // parameter = parameter->u.eParameter.next;
+      parameter = parameter->u.eParameter.next;
     }
 
     return LLVMBuildCall(Builder,call,args,num_param,"funccall");
@@ -424,6 +430,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case PROCCALL:
   {
     LLVMValueRef call = LLVMGetNamedFunction(mod,t->u.proccall.id);
+
+    SymbolEntry *e = lookupFunc(t->u.funccall.s);
+
+    SymbolEntry *parameter = e->u.eFunction.firstArgument;
 
     int num_param = LLVMCountParams(call);
     CallLLVM head = malloc(sizeof(struct callprocLLVM));
@@ -433,8 +443,31 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     LLVMValueRef* args = malloc(sizeof(LLVMValueRef)*num_param);
     for (int i=0;i<num_param;i++)
     {
+      if(parameter->u.eParameter.type->kind == TYPE_IARRAY && parameter->u.eParameter.type->refType->kind == TYPE_ARRAY)
+      {
+        if(parameter->u.eParameter.type->refType->refType == typeInteger)
+        {
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"bitcast");
+        }
+        else
+        {
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt8Type(),0),0),"bitcast");
+        }
+      }
+      else if(parameter->u.eParameter.type->kind == TYPE_IARRAY)
+      {        
+        if(parameter->u.eParameter.type->refType == typeInteger)
+        {
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"bitcast");
+        }
+        else
+        {
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt8Type(),0),0),"bitcast");
+        }        
+      }
       args[i] = temp->value;
       temp = temp->next;
+      parameter = parameter->u.eParameter.next;
     }
 
     LLVMBuildCall(Builder,call,args,num_param,"");
@@ -529,7 +562,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {
         newParam->by_ref = 1;
         byref = 1;
-        LLVMValueRef init = NULL;
+        // LLVMValueRef init = NULL;
         if(t->u.idseq.t->refType == typeInteger)
         {
           newParam->is_array = 1;
@@ -546,12 +579,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
             newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
             newParam->value = LLVMPointerType(newParam->value,0);
 
-            LLVMValueRef* inits = malloc(sizeof(LLVMInt32Type()) * t->u.idseq.t->size);
-            for(int i=0;i < t->u.idseq.t->size;i++)
-            {
-              inits[i] = constant32Int(0);
-            }
-            init = LLVMConstArray(LLVMInt32Type(),inits,t->u.idseq.t->size);
+            // LLVMValueRef* inits = malloc(sizeof(LLVMInt32Type()) * t->u.idseq.t->size);
+            // for(int i=0;i < t->u.idseq.t->size;i++)
+            // {
+            //   inits[i] = constant32Int(0);
+            // }
+            // init = LLVMConstArray(LLVMInt32Type(),inits,t->u.idseq.t->size);
           }
         }
         else if(t->u.idseq.t->refType == typeChar)
@@ -569,12 +602,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
             newParam->value = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
             newParam->value = LLVMPointerType(newParam->value,0);
 
-            LLVMValueRef* inits = malloc(sizeof(LLVMInt8Type()) * t->u.idseq.t->size);
-            for(int i=0;i < t->u.idseq.t->size;i++)
-            {
-              inits[i] = constant32Int(0);
-            }
-            init = LLVMConstArray(LLVMInt8Type(),inits,t->u.idseq.t->size);
+            // LLVMValueRef* inits = malloc(sizeof(LLVMInt8Type()) * t->u.idseq.t->size);
+            // for(int i=0;i < t->u.idseq.t->size;i++)
+            // {
+            //   inits[i] = constant32Int(0);
+            // }
+            // init = LLVMConstArray(LLVMInt8Type(),inits,t->u.idseq.t->size);
           }
         }
         else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeInteger)
@@ -781,8 +814,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL,NULL);
       if(t->u.arrayl.left != NULL && t->u.arrayl.left->k != ID)
       {
-        loRefs newNext = NULL;
-        newNext = malloc(sizeof(struct listOfRefs));
+        loRefs newNext = malloc(sizeof(struct listOfRefs));
         newNext->value = value;
         newNext->prev=prevArray;
         if(startedAssi == 1)
@@ -793,8 +825,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       }
       if(prevArray!=NULL)
       {
-        loRefs newNext = NULL;
-        newNext = malloc(sizeof(struct listOfRefs));
+        loRefs newNext = malloc(sizeof(struct listOfRefs)); 
         newNext->value = value;
         newNext->prev=prevArray;
         prevArray=newNext;      
@@ -818,19 +849,35 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         nDims newTemp = malloc(sizeof(struct number_dims));
         newTemp->size=1;
         newTemp->prev=NULL;
-        while(temp->prev!=NULL)
+        int tempDims = 0;
+        while(temp!=NULL)
+        {
+          tempDims +=1;
+          temp=temp->prev;
+        }
+        printf("TempDims: %d",tempDims);
+        printf("CurrentDims: %d",t->u.arrayl.left->u.identifier.t->dimensions);
+        temp = t->u.arrayl.left->u.identifier.t->size_dims;
+        while(temp!=NULL && (temp->prev != NULL || (temp->prev==NULL && tempDims==t->u.arrayl.left->u.identifier.t->dimensions-1)))
         {
           nDims newTemp2 = malloc(sizeof(struct number_dims));
           newTemp2->size = temp->size;
           newTemp2->prev = newTemp;
-          printf("%d\n",newTemp2->size );
+          printf("Size: %d\n",newTemp2->size );
           newTemp=newTemp2;
           temp=temp->prev;
         }
         temp = newTemp;
+        // while(temp2!=NULL)
+        // {
+        //   printf("%d\n",temp2->value);
+        //   printf("%d\n",temp->size);
+        //   temp = temp->prev;
+        //   temp2 = temp2->prev;
+        // }
         while(temp2 != NULL)
         {
-          LLVMValueRef mul = LLVMBuildMul(Builder,temp2->value,constant32Int(temp->size),"size");
+          LLVMValueRef mul = LLVMBuildMul(Builder,temp2->value,constant32Int(temp->size),"size");          
           if(final==NULL)
           {
             final = mul;

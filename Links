@@ -36,10 +36,10 @@ LLVM : Alloca instead of globals ---------> Done
 SEM  : Fix "HAHA" := 2 not allowed  --------> Done
 LLVM : Problem with string assignment "HAHA"[2] := 'a' but "HAHA"[n] := 'a' works fine -----> Seems Done
 LLVM : Problem with array w as parameters ------> Done with global arrays
+LLVM : Size of array [] in proccall and funccall  ------> Done
+LLVM : Size of array[][12] in mul because temp->size is NULL --------> Done
 
-LLVM : Size of array [] in proccall and funccall
-LLVM : Variables of previous scope with alloca....
-
-LLVM : Size of array[][12] in mul because temp->size is NULL 
 LLVm : returns checks with verify and exit checks
+
+LLVM : Variables of previous scope with alloca....
 LLVM & SEM : writestring,readinterget..
