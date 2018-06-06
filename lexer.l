@@ -20,6 +20,7 @@ int inside = 0; //Counting Autoends to send
 void yyerror (const char *msg);
 
 int sentAutoEnd();
+char* regexString(char*);
 
 %}
 
@@ -86,7 +87,7 @@ H [a-fA-F0-9]
 <SINGLECOMMENT>[^\n]+	{ /* nothing */ }
 
 
-\"("\\n"|"\\0"|"\\r"|"\\t"|"\\\\"|"\\'"|"\\\""|"\\x"{H}{H}|[^"\n])*\" { yytext[strlen(yytext)-1]='\0';yylval.s=&yytext[1]; return T_string; }
+\"("\\n"|"\\0"|"\\r"|"\\t"|"\\\\"|"\\'"|"\\\""|"\\x"{H}{H}|[^"\n])*\" { yytext[strlen(yytext)-1]='\0';yylval.s=regexString(&yytext[1]); return T_string; }
 
 '\\n'			{ yylval.c='\n'; return T_const; }
 
@@ -172,4 +173,42 @@ int sentAutoEnd()
         }
         return -1;
     }
+}
+
+char* regexString(char *s)
+{
+    int len = strlen(s);
+    char* new = malloc(2*len*sizeof(char));
+    int j = 0;
+    char next = s[0];
+    for (int i=0;i<=len;i++)
+    {
+        next = s[i+1];
+        if (s[i] == '\\')
+        {
+            switch(next)
+            {
+                case 'n' : new[j] = '\n'; break;
+                case 't' : new[j] = '\t'; break;
+                case 'r' : new[j] = '\r'; break;
+                case '0' : new[j] = '\0'; break;
+                case '\\': new[j] = '\\'; break;
+                case '\'': new[j] = '\''; break;
+                case '\"': new[j] = '\"'; break;
+                default : {fprintf(stderr,"lexer: escape char, unmatched case"); exit(1);}
+            }
+            i++;
+        }
+        else
+        {
+            new[j] = s[i];
+        }
+        j++;
+    }
+    new[j] = '\0';
+    j++;
+    char* str_literal = malloc(j*sizeof(char));
+    return strcpy(str_literal,new);
+
+
 }
