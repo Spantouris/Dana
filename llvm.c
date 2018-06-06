@@ -253,6 +253,9 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       currentLLVMFunctions = currentLLVMFunctions->prev;
       free(temp);
 
+      if(!exitUsed && t->u.def.t == typeVoid)
+        LLVMBuildRetVoid(Builder);
+
       func = prevFunc;
       exitUsed = 0;
       LLVMPositionBuilderAtEnd(Builder,prev);
@@ -421,7 +424,9 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         }        
       }
       args[i] = temp->value;
+      CallLLVM fr = temp;
       temp = temp->next;
+      free(fr);
       parameter = parameter->u.eParameter.next;
     }
 
@@ -466,7 +471,9 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         }        
       }
       args[i] = temp->value;
+      CallLLVM fr = temp;
       temp = temp->next;
+      free(fr);
       parameter = parameter->u.eParameter.next;
     }
 
@@ -1003,11 +1010,19 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         ast_compile(t->u.uif.block,NULL,NULL,NULL,NULL);
         LLVMBuildBr(Builder,BB3);
         LLVMPositionBuilderAtEnd(Builder,BB2);
+        if(exitUsed)
+        {
+          exitUsed = 0;
+        }
         if(t->u.uif.elseb != NULL)
         {
             LLVMBasicBlockRef BB4 = LLVMAppendBasicBlock(func,"elsecond");
             ast_compile(t->u.uif.elseif,BB3,BB4,NULL,NULL);
             LLVMPositionBuilderAtEnd(Builder,BB4);
+            if(exitUsed)
+            {
+              exitUsed = 0;
+            }
             ast_compile(t->u.uif.elseb,NULL,NULL,NULL,NULL);
             LLVMBuildBr(Builder,BB3);
             LLVMPositionBuilderAtEnd(Builder,BB3);
@@ -1027,6 +1042,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       ast_compile(t->u.uif.block,NULL,NULL,NULL,NULL);
       LLVMBuildBr(Builder,BB3);
       LLVMPositionBuilderAtEnd(Builder,BB2);
+      if(exitUsed)
+      {
+        exitUsed = 0;
+      }
       ast_compile(t->u.uif.elseb,NULL,NULL,NULL,NULL);
       LLVMBuildBr(Builder,BB3);
       LLVMPositionBuilderAtEnd(Builder,BB3);
@@ -1039,6 +1058,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       ast_compile(t->u.uif.block,NULL,NULL,NULL,NULL);
       LLVMBuildBr(Builder,BB2);
       LLVMPositionBuilderAtEnd(Builder,BB2);
+    }
+    if(exitUsed)
+    {
+      exitUsed = 0;
     }
     return NULL;
   }
@@ -1217,9 +1240,8 @@ void ast_llvm (ast t)
   }
 
   char** message = NULL;
-  if(LLVMVerifyModule(mod,LLVMPrintMessageAction,message))
+  if(LLVMVerifyModule(mod,LLVMReturnStatusAction,message))
   {
-    printf("%s\n",*message);
     printf("%s\n",LLVMPrintModuleToString(mod));
     return;
   }

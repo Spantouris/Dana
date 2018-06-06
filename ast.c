@@ -601,11 +601,6 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
         linecount = t->linenumber;
         error("No return in function");
       }
-      else if(t->u.def.t == typeVoid && hasexit==0)
-      {
-        linecount = t->linenumber;
-        error("No exit in function");        
-      }
       hasReturn = 0;
       hasexit = 0;
       Func x = currentFunctions;

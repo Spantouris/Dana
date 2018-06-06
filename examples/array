@@ -11,12 +11,17 @@ def only
   	exit
   def ho: y2 as int
     writeInteger : y2
+    if y2=0:
+      exit
+    elif y2 =1:
+      exit
+    else:
+      exit
     ho : y2 -1
     writeInteger : y2
-    exit
   def ha is int: w as int[][20][30]
     var n is int
-    "Name\n\x23helllo"[3] := 'a'
+    "Name\n\x23hel\x0allo"[3] := 'a'
     writeInteger : w[99][10][30]
     w[99][10][20] := 20
     writeInteger : w[99][10][30] 

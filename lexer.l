@@ -217,7 +217,7 @@ char* regexString(char *s)
     new[j] = '\0';
     j++;
     char* str_literal = malloc(j*sizeof(char));
-    return strcpy(str_literal,new);
-
-
+    strcpy(str_literal,new);
+    free(new);
+    return str_literal;
 }
