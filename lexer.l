@@ -184,6 +184,7 @@ char* regexString(char *s)
     for (int i=0;i<=len;i++)
     {
         next = s[i+1];
+        int wasX = 0;
         if (s[i] == '\\')
         {
             switch(next)
@@ -195,9 +196,17 @@ char* regexString(char *s)
                 case '\\': new[j] = '\\'; break;
                 case '\'': new[j] = '\''; break;
                 case '\"': new[j] = '\"'; break;
-                default : {fprintf(stderr,"lexer: escape char, unmatched case"); exit(1);}
+                case 'x' : wasX = 1; char h1= s[i+2], h2=s[i+3]; char newS[2]; newS[0] = h1; newS[1] = h2; int x=strtol(newS,NULL,16); new[j] = (char)x; break;
+                default : {fprintf(stderr,"lexer: escape char, unmatched case\n"); exit(1);}
             }
-            i++;
+            if(wasX)
+            {
+                i+=3;
+            }
+            else
+            {
+                i++;
+            }
         }
         else
         {

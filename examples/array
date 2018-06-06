@@ -16,7 +16,7 @@ def only
     exit
   def ha is int: w as int[][20][30]
     var n is int
-    "Name"[3] := 'a'
+    "Name\n\x23helllo"[3] := 'a'
     writeInteger : w[99][10][30]
     w[99][10][20] := 20
     writeInteger : w[99][10][30] 
