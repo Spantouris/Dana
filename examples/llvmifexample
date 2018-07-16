@@ -1,7 +1,14 @@
 def hello
 	var x y is int
+	var c is byte
+	var s is byte[10]
+	c := 'a'
 	x := 5 + 10 + 1000+ 10201320
 	x := 213/100
 	y := 34232 % 30000
 	if x=y : x:=2
-	else : x:=3 
+	else : x:=3
+	x := readInteger()
+	writeInteger: x
+	c := readChar()
+	writeByte: x

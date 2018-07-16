@@ -349,6 +349,37 @@ SymbolEntry* libraryReturn(char *s)
     e->u.eFunction.lastArgument = param;
     return e;
   }
+  else if(strcmp(s,"readInteger")==0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "readInteger";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeInteger;
+
+    return e;
+  }
+    else if(strcmp(s,"readChar")==0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "readChar";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeChar;
+
+    return e;
+  }
+    else if(strcmp(s,"readByte")==0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "readByte";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeChar;
+
+    return e;
+  }
+
   return NULL;
 }
 

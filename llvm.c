@@ -1213,12 +1213,37 @@ void ast_llvm (ast t)
 
   LLVMTypeRef ret = LLVMFunctionType(LLVMVoidType(),NULL,0,0);
 
+  LLVMTypeRef* int8 = malloc(sizeof(LLVMTypeRef));
+  int8[0] = LLVMInt8Type();
+
   LLVMTypeRef* int32 = malloc(sizeof(LLVMTypeRef));
   int32[0] = LLVMInt32Type();
 
+  // WrtieInteger
   LLVMTypeRef retInt = LLVMFunctionType(LLVMVoidType(),int32,1,0);
 
   LLVMAddFunction(mod,"writeInteger",retInt);
+
+  //WriteChar && WriteByte
+  LLVMTypeRef retChar = LLVMFunctionType(LLVMVoidType(),int8,1,0);
+
+  LLVMAddFunction(mod,"writeChar",retChar);
+  LLVMAddFunction(mod,"writeByte",retChar);
+
+
+  //ReadInt
+
+  LLVMTypeRef retInt2 = LLVMFunctionType(LLVMInt32Type(),int32,0,0);
+  LLVMAddFunction(mod,"readInteger",retInt2);
+
+  //ReadChar && ReadByte
+
+  LLVMTypeRef retChar2 = LLVMFunctionType(LLVMInt8Type(),int8,0,0);
+  LLVMAddFunction(mod,"readChar",retChar2);
+  LLVMAddFunction(mod,"readByte",retChar2);
+
+
+
 
   func = LLVMAddFunction(mod,"main",ret);
 
