@@ -10,5 +10,6 @@ def hello
 	else : x:=3
 	x := readInteger()
 	writeInteger: x
-	c := readChar()
-	writeByte: x
+	writeChar : '\n'
+	readString: 10,s
+	writeString: s

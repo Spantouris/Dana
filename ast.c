@@ -359,7 +359,7 @@ SymbolEntry* libraryReturn(char *s)
 
     return e;
   }
-    else if(strcmp(s,"readChar")==0)
+  else if(strcmp(s,"readChar")==0)
   {
     SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
     e->id = "readChar";
@@ -369,7 +369,7 @@ SymbolEntry* libraryReturn(char *s)
 
     return e;
   }
-    else if(strcmp(s,"readByte")==0)
+  else if(strcmp(s,"readByte")==0)
   {
     SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
     e->id = "readByte";
@@ -377,6 +377,31 @@ SymbolEntry* libraryReturn(char *s)
     e->u.eFunction.isForward = true;
     e->u.eFunction.resultType = typeChar;
 
+    return e;
+  }
+  else if(strcmp(s,"readString") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "readString";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeVoid;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    SymbolEntry *param2 = malloc(sizeof(struct SymbolEntry_tag)); 
+
+    param->id = "n";
+    param->u.eParameter.type = typeInteger;
+    param->u.eParameter.next = param2;
+    param->u.eParameter.mode = PASS_BY_VALUE;
+
+    param2->id = "s";
+    param2->u.eParameter.type = typeIArray(typeChar);
+    param2->u.eParameter.next = NULL;
+    param2->u.eParameter.mode = PASS_BY_REFERENCE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param2;
     return e;
   }
 

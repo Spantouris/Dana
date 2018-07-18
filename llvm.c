@@ -1203,6 +1203,57 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   return NULL;
 }
 
+void libraries()
+{
+	LLVMTypeRef* int8 = malloc(sizeof(LLVMTypeRef));
+	int8[0] = LLVMInt8Type();
+
+	LLVMTypeRef* int32 = malloc(sizeof(LLVMTypeRef));
+	int32[0] = LLVMInt32Type();
+
+	// WriteInteger
+	LLVMTypeRef retInt = LLVMFunctionType(LLVMVoidType(),int32,1,0);
+
+	LLVMAddFunction(mod,"writeInteger",retInt);
+
+	//WriteChar 
+	LLVMTypeRef retChar = LLVMFunctionType(LLVMVoidType(),int8,1,0);
+
+	LLVMAddFunction(mod,"writeChar",retChar);
+
+	//ReadInt
+	LLVMTypeRef retInt2 = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+	LLVMAddFunction(mod,"readInteger",retInt2);
+
+	//ReadChar
+	retChar = LLVMFunctionType(LLVMInt8Type(),int8,0,0);
+	LLVMAddFunction(mod,"readChar",retChar);
+
+	// WriteString
+	LLVMTypeRef pointer = LLVMPointerType(LLVMArrayType(LLVMInt8Type(),0),0);
+	retChar = LLVMFunctionType(LLVMVoidType(), &pointer,1,0);
+	LLVMAddFunction(mod,"writeString",retChar);
+
+	// ReadString
+	retChar = LLVMFunctionType(LLVMVoidType(), &pointer,1,0);
+	LLVMTypeRef* params = malloc(sizeof(LLVMTypeRef*)*2);
+	params[0] = LLVMInt32Type();
+	params[1] = pointer;
+	retChar = LLVMFunctionType(LLVMVoidType(), params,2,0);
+	LLVMAddFunction(mod,"readString",retChar);
+
+	//ReadByte
+	//WriteByte
+	//Extend
+	//Shrink
+	//Strlen 
+	//Strcmp
+	//Strcpy
+	//Strcat
+	// LLVMAddFunction(mod,"writeByte",retChar);
+	// LLVMAddFunction(mod,"readByte",retChar);
+}
+
 void ast_llvm (ast t)
 {
   printf("---------LLVM---------\n\n");
@@ -1211,39 +1262,9 @@ void ast_llvm (ast t)
 
   LLVMInitializeFunctionPassManager(fpm);
 
+  libraries();
+
   LLVMTypeRef ret = LLVMFunctionType(LLVMVoidType(),NULL,0,0);
-
-  LLVMTypeRef* int8 = malloc(sizeof(LLVMTypeRef));
-  int8[0] = LLVMInt8Type();
-
-  LLVMTypeRef* int32 = malloc(sizeof(LLVMTypeRef));
-  int32[0] = LLVMInt32Type();
-
-  // WrtieInteger
-  LLVMTypeRef retInt = LLVMFunctionType(LLVMVoidType(),int32,1,0);
-
-  LLVMAddFunction(mod,"writeInteger",retInt);
-
-  //WriteChar && WriteByte
-  LLVMTypeRef retChar = LLVMFunctionType(LLVMVoidType(),int8,1,0);
-
-  LLVMAddFunction(mod,"writeChar",retChar);
-  LLVMAddFunction(mod,"writeByte",retChar);
-
-
-  //ReadInt
-
-  LLVMTypeRef retInt2 = LLVMFunctionType(LLVMInt32Type(),int32,0,0);
-  LLVMAddFunction(mod,"readInteger",retInt2);
-
-  //ReadChar && ReadByte
-
-  LLVMTypeRef retChar2 = LLVMFunctionType(LLVMInt8Type(),int8,0,0);
-  LLVMAddFunction(mod,"readChar",retChar2);
-  LLVMAddFunction(mod,"readByte",retChar2);
-
-
-
 
   func = LLVMAddFunction(mod,"main",ret);
 
