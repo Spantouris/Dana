@@ -1,7 +1,7 @@
 def hello
 	var x y is int
 	var c is byte
-	var s is byte[10]
+	var s s1 is byte[10]
 	c := 'a'
 	x := 5 + 10 + 1000+ 10201320
 	x := 213/100
@@ -13,3 +13,11 @@ def hello
 	writeChar : '\n'
 	readString: 10,s
 	writeString: s
+	writeInteger: strlen(s)
+	writeInteger: strcmp("Heha","Haha")
+	readString: 10,s1
+	x := 10
+	writeString: s1
+	strcpy: "he","ho"
+	x := 10
+	writeString: s1

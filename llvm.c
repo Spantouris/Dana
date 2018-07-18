@@ -1211,47 +1211,57 @@ void libraries()
 	LLVMTypeRef* int32 = malloc(sizeof(LLVMTypeRef));
 	int32[0] = LLVMInt32Type();
 
-	// WriteInteger
-	LLVMTypeRef retInt = LLVMFunctionType(LLVMVoidType(),int32,1,0);
-
-	LLVMAddFunction(mod,"writeInteger",retInt);
+	//WriteInteger
+	LLVMTypeRef ret = LLVMFunctionType(LLVMVoidType(),int32,1,0);
+	LLVMAddFunction(mod,"writeInteger",ret);
 
 	//WriteChar 
-	LLVMTypeRef retChar = LLVMFunctionType(LLVMVoidType(),int8,1,0);
-
-	LLVMAddFunction(mod,"writeChar",retChar);
+	ret = LLVMFunctionType(LLVMVoidType(),int8,1,0);
+	LLVMAddFunction(mod,"writeChar",ret);
 
 	//ReadInt
-	LLVMTypeRef retInt2 = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
-	LLVMAddFunction(mod,"readInteger",retInt2);
+	ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+	LLVMAddFunction(mod,"readInteger",ret);
 
 	//ReadChar
-	retChar = LLVMFunctionType(LLVMInt8Type(),int8,0,0);
-	LLVMAddFunction(mod,"readChar",retChar);
+	ret = LLVMFunctionType(LLVMInt8Type(),int8,0,0);
+	LLVMAddFunction(mod,"readChar",ret);
 
-	// WriteString
-	LLVMTypeRef pointer = LLVMPointerType(LLVMArrayType(LLVMInt8Type(),0),0);
-	retChar = LLVMFunctionType(LLVMVoidType(), &pointer,1,0);
-	LLVMAddFunction(mod,"writeString",retChar);
+	//WriteString
+	LLVMTypeRef stringPointer = LLVMPointerType(LLVMArrayType(LLVMInt8Type(),0),0);
+	ret = LLVMFunctionType(LLVMVoidType(), &stringPointer,1,0);
+	LLVMAddFunction(mod,"writeString",ret);
 
-	// ReadString
-	retChar = LLVMFunctionType(LLVMVoidType(), &pointer,1,0);
+	//ReadString
 	LLVMTypeRef* params = malloc(sizeof(LLVMTypeRef*)*2);
 	params[0] = LLVMInt32Type();
-	params[1] = pointer;
-	retChar = LLVMFunctionType(LLVMVoidType(), params,2,0);
-	LLVMAddFunction(mod,"readString",retChar);
+	params[1] = stringPointer;
+	ret = LLVMFunctionType(LLVMVoidType(), params,2,0);
+	LLVMAddFunction(mod,"readString",ret);
 
 	//ReadByte
 	//WriteByte
 	//Extend
 	//Shrink
-	//Strlen 
+  
+	//Strlen
+  ret = LLVMFunctionType(LLVMInt32Type(), &stringPointer, 1,0);
+  LLVMAddFunction(mod,"strlen",ret);
+
 	//Strcmp
-	//Strcpy
-	//Strcat
-	// LLVMAddFunction(mod,"writeByte",retChar);
-	// LLVMAddFunction(mod,"readByte",retChar);
+  params[0] = stringPointer;
+  params[1] = stringPointer;
+
+  ret = LLVMFunctionType(LLVMInt32Type(), params, 2,0);
+  LLVMAddFunction(mod,"strcmp",ret);
+
+	//Strcpy -> problem
+  ret = LLVMFunctionType(LLVMVoidType(), params, 2,0);
+  LLVMAddFunction(mod,"strcpy",ret);
+
+	//Strcat -> problem
+  ret = LLVMFunctionType(LLVMVoidType(), params, 2,0);
+  LLVMAddFunction(mod,"strcat",ret);
 }
 
 void ast_llvm (ast t)

@@ -42,4 +42,5 @@ Lexer : Escape characters problem  ----------> Done
 LLVM and Semantic : exit checks (returns is users problem) ------> Done
 
 LLVM : Variables of previous scope with alloca....
-LLVM & SEM : writestring,readinteger..
+LLVM & SEM : strcat(problem), strcmp(problem), readByte, writeByte, extend, shrink
+LLVM : Komma Segmentation after call with multiple arguments and back2back calls(check llvmifexample) 

@@ -404,6 +404,99 @@ SymbolEntry* libraryReturn(char *s)
     e->u.eFunction.lastArgument = param2;
     return e;
   }
+  else if(strcmp(s,"strlen") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "strlen";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeInteger;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    param->id = "s";
+    param->u.eParameter.type = typeIArray(typeChar);
+    param->u.eParameter.next = NULL;
+    param->u.eParameter.mode = PASS_BY_REFERENCE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param;
+    return e;
+  }
+  else if(strcmp(s,"strcmp") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "strcmp";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeInteger;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    SymbolEntry *param2 = malloc(sizeof(struct SymbolEntry_tag)); 
+
+    param->id = "s1";
+    param->u.eParameter.type = typeIArray(typeChar);
+    param->u.eParameter.next = param2;
+    param->u.eParameter.mode = PASS_BY_REFERENCE;
+
+    param2->id = "s2";
+    param2->u.eParameter.type = typeIArray(typeChar);
+    param2->u.eParameter.next = NULL;
+    param2->u.eParameter.mode = PASS_BY_REFERENCE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param2;
+    return e;
+  }
+  else if(strcmp(s,"strcpy") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "strcpy";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeVoid;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    SymbolEntry *param2 = malloc(sizeof(struct SymbolEntry_tag)); 
+
+    param->id = "s1";
+    param->u.eParameter.type = typeIArray(typeChar);
+    param->u.eParameter.next = param2;
+    param->u.eParameter.mode = PASS_BY_REFERENCE;
+
+    param2->id = "s2";
+    param2->u.eParameter.type = typeIArray(typeChar);
+    param2->u.eParameter.next = NULL;
+    param2->u.eParameter.mode = PASS_BY_REFERENCE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param2;
+    return e;
+  }
+  else if(strcmp(s,"strcat") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "strcat";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeVoid;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    SymbolEntry *param2 = malloc(sizeof(struct SymbolEntry_tag)); 
+
+    param->id = "s1";
+    param->u.eParameter.type = typeIArray(typeChar);
+    param->u.eParameter.next = param2;
+    param->u.eParameter.mode = PASS_BY_REFERENCE;
+
+    param2->id = "s2";
+    param2->u.eParameter.type = typeIArray(typeChar);
+    param2->u.eParameter.next = NULL;
+    param2->u.eParameter.mode = PASS_BY_REFERENCE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param2;
+    return e;
+  }
 
   return NULL;
 }
