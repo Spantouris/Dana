@@ -497,6 +497,42 @@ SymbolEntry* libraryReturn(char *s)
     e->u.eFunction.lastArgument = param2;
     return e;
   }
+  else if(strcmp(s,"extend") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "extend";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeInteger;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    param->id = "b";
+    param->u.eParameter.type = typeChar;
+    param->u.eParameter.next = NULL;
+    param->u.eParameter.mode = PASS_BY_VALUE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param;
+    return e;
+  }
+  else if(strcmp(s,"shrink") == 0)
+  {
+    SymbolEntry *e = malloc(sizeof(struct SymbolEntry_tag));
+    e->id = "shrink";
+    e->nestingLevel = 1;
+    e->u.eFunction.isForward = true;
+    e->u.eFunction.resultType = typeChar;
+
+    SymbolEntry *param = malloc(sizeof(struct SymbolEntry_tag)); 
+    param->id = "i";
+    param->u.eParameter.type = typeInteger;
+    param->u.eParameter.next = NULL;
+    param->u.eParameter.mode = PASS_BY_VALUE;
+
+    e->u.eFunction.firstArgument = param;
+    e->u.eFunction.lastArgument = param;
+    return e;
+  }
 
   return NULL;
 }

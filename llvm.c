@@ -1213,7 +1213,7 @@ void libraries()
 
 	//WriteInteger
 	LLVMTypeRef ret = LLVMFunctionType(LLVMVoidType(),int32,1,0);
-	LLVMAddFunction(mod,"writeInteger",ret);
+	LLVMValueRef writeInt = LLVMAddFunction(mod,"writeInteger",ret);
 
 	//WriteChar 
 	ret = LLVMFunctionType(LLVMVoidType(),int8,1,0);
@@ -1221,10 +1221,10 @@ void libraries()
 
 	//ReadInt
 	ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
-	LLVMAddFunction(mod,"readInteger",ret);
+	LLVMValueRef readInt = LLVMAddFunction(mod,"readInteger",ret);
 
 	//ReadChar
-	ret = LLVMFunctionType(LLVMInt8Type(),int8,0,0);
+	ret = LLVMFunctionType(LLVMInt8Type(),NULL,0,0);
 	LLVMAddFunction(mod,"readChar",ret);
 
 	//WriteString
@@ -1240,10 +1240,41 @@ void libraries()
 	LLVMAddFunction(mod,"readString",ret);
 
 	//ReadByte
+  ret = LLVMFunctionType(LLVMInt8Type(),NULL,0,0);  
+  LLVMValueRef readByte = LLVMAddFunction(mod,"readByte",ret);
+  LLVMBasicBlockRef block = LLVMAppendBasicBlock(readByte,"entry");
+  LLVMPositionBuilderAtEnd(Builder,block);
+  LLVMValueRef intReaded = LLVMBuildCall(Builder,readInt,NULL,0,"int");
+  LLVMBuildRet(Builder,LLVMBuildTrunc(Builder,intReaded,LLVMInt8Type(),"shrink"));
+
 	//WriteByte
-	//Extend
+	ret = LLVMFunctionType(LLVMVoidType(),int8,1,0);
+  LLVMValueRef writeByte = LLVMAddFunction(mod,"writeByte",ret);
+  block = LLVMAppendBasicBlock(writeByte,"entry");
+  LLVMPositionBuilderAtEnd(Builder,block);
+  LLVMValueRef param = LLVMGetFirstParam(writeByte);
+  LLVMValueRef sendParam = LLVMBuildSExt(Builder,param,LLVMInt32Type(),"extend");
+  LLVMValueRef* sendArray = malloc(sizeof(LLVMValueRef));
+  sendArray[0] = sendParam;
+  LLVMBuildCall(Builder,writeInt,sendArray,1,"");
+  LLVMBuildRetVoid(Builder);
+
+  //Extend
+  ret = LLVMFunctionType(LLVMInt32Type(),int8,1,0);
+  LLVMValueRef extend = LLVMAddFunction(mod,"extend",ret);
+  block = LLVMAppendBasicBlock(extend,"entry");
+  LLVMPositionBuilderAtEnd(Builder,block);
+  param = LLVMGetFirstParam(extend);
+  LLVMBuildRet(Builder,LLVMBuildSExt(Builder,param,LLVMInt32Type(),"exten"));
+
 	//Shrink
-  
+  ret = LLVMFunctionType(LLVMInt8Type(),int32,1,0);
+  LLVMValueRef shrink = LLVMAddFunction(mod,"shrink",ret);
+  block = LLVMAppendBasicBlock(shrink,"entry");
+  LLVMPositionBuilderAtEnd(Builder,block);
+  param = LLVMGetFirstParam(shrink);
+  LLVMBuildRet(Builder,LLVMBuildTrunc(Builder,param,LLVMInt8Type(),"shrin"));
+
 	//Strlen
   ret = LLVMFunctionType(LLVMInt32Type(), &stringPointer, 1,0);
   LLVMAddFunction(mod,"strlen",ret);
@@ -1272,7 +1303,6 @@ void ast_llvm (ast t)
 
   LLVMInitializeFunctionPassManager(fpm);
 
-  libraries();
 
   LLVMTypeRef ret = LLVMFunctionType(LLVMVoidType(),NULL,0,0);
 
@@ -1281,6 +1311,8 @@ void ast_llvm (ast t)
   mainBlock = LLVMAppendBasicBlock(func,"entry");
 
   Builder = LLVMCreateBuilder();
+
+  libraries();
 
   LLVMPositionBuilderAtEnd(Builder,mainBlock);
   

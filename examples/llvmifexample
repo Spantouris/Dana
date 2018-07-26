@@ -18,6 +18,13 @@ def hello
 	readString: 10,s1
 	x := 10
 	writeString: s1
-	strcpy: "he","ho"
+	(*strcpy: "he","ho"
 	x := 10
-	writeString: s1
+	writeString: s1*)
+	writeByte: 'a'
+	c := readByte()
+	writeByte: c
+	x := extend(c)
+	writeInteger: x
+	c := shrink(x)
+	writeByte: c
