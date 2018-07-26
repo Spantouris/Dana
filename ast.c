@@ -13,7 +13,7 @@ static ast ast_make (Command k, Type t, char* s,char ch, int n, ast l, ast r,int
   switch (k) {
     case STRING:
       p->u.string.st = s;
-      printf("%s\n", s);
+      // printf("%s\n", s);
       p->u.string.t = typeArray(strlen(s),typeChar);
       break;
     case CONSTANT:
@@ -731,7 +731,7 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
     return;
   }
   case HEADER:
-    printf("%s\n",t->u.header.s);
+    // printf("%s\n",t->u.header.s);
     ast_sem(t->u.header.fpar,NULL,NULL);
     return;
   case DEF:
@@ -751,7 +751,7 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
     if(currentScope==NULL)
     {
       openScope();
-      printf("Def: %s with nesting: %d\n",t->u.def.s,currentScope->nestingLevel);
+      // printf("Def: %s with nesting: %d\n",t->u.def.s,currentScope->nestingLevel);
       Func f = malloc(sizeof(struct functions));
       f->e = NULL;
       f->prev = currentFunctions;
@@ -767,7 +767,7 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
     {
       SymbolEntry *e = newFunction(t->u.def.s);
       openScope();
-      printf("Def: %s with nesting: %d\n",t->u.def.s,currentScope->nestingLevel);
+      // printf("Def: %s with nesting: %d\n",t->u.def.s,currentScope->nestingLevel);
       Func f = malloc(sizeof(struct functions));
       f->e = e;
       f->prev = currentFunctions;
@@ -802,7 +802,7 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
     SymbolEntry *e = newFunction(t->u.decl.id);
     forwardFunction(e);
     openScope();
-    printf("Decl: %s with nesting: %d\n",t->u.decl.id,currentScope->nestingLevel);
+    // printf("Decl: %s with nesting: %d\n",t->u.decl.id,currentScope->nestingLevel);
     Func f = malloc(sizeof(struct functions));
     f->e = e;
     f->prev = currentFunctions;
@@ -1331,7 +1331,7 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
       error ("Different number of parameters");
     }
     SymbolEntry* lastPar = e->u.eFunction.lastArgument;
-    printf("Func Call with name %s\n",t->u.funccall.s);
+    // printf("Func Call with name %s\n",t->u.funccall.s);
     ast_sem(t->u.funccall.fpar,currentPar,lastPar);
     return;
   }
@@ -1353,7 +1353,7 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
       error ("Different number of parameters");
     }
     SymbolEntry* lastPar = e->u.eFunction.lastArgument;
-    printf("Proc Call with name %s\n",t->u.proccall.id);
+    // printf("Proc Call with name %s\n",t->u.proccall.id);
     ast_sem(t->u.proccall.block,currentPar,lastPar);
     return;
   }

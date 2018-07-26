@@ -167,7 +167,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
       if(currentParamList != NULL)
       {
-        printf("Parameters for %s: %d\n",t->u.def.s,currentParamList->id+1);
+        // printf("Parameters for %s: %d\n",t->u.def.s,currentParamList->id+1);
         LLVMTypeRef* indices = malloc(sizeof(LLVMTypeRef)*(currentParamList->id+1));
         
         ParLLVM tempParam = headParamList;
@@ -265,7 +265,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case HEADER:
   {
-    printf("%s\n",t->u.header.s );
+    // printf("%s\n",t->u.header.s );
     funcParam = 1;
     ast_compile(t->u.header.fpar,NULL,NULL,NULL,NULL);
     funcParam = 0;
@@ -311,7 +311,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
     if(currentParamList != NULL)
     {
-      printf("Parameters for %s: %d\n",t->u.decl.id,currentParamList->id +1);
+      // printf("Parameters for %s: %d\n",t->u.decl.id,currentParamList->id +1);
       LLVMTypeRef* indices = malloc(sizeof(LLVMTypeRef)*(currentParamList->id+1));
       
       ParLLVM tempParam = headParamList;
@@ -486,8 +486,8 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case STRING:
   {
-    printf("%s\n", t->u.string.st);
-    printf("HAHAHA\talllfla\n");
+    // printf("%s\n", t->u.string.st);
+    // printf("HAHAHA\talllfla\n");
     LLVMValueRef global = LLVMBuildGlobalString(Builder, t->u.string.st, "string");
 
     // LLVMSetLinkage(global, LLVMPrivateLinkage);
@@ -647,12 +647,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
       if(byref)
       {
-        printf("Parameter id: %s",t->u.idseq.id);
+        // printf("Parameter id: %s",t->u.idseq.id);
         newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_REFERENCE,currentLLVMFunctions->e);        
       }
       else
       {
-        printf("Parameter id with value: %s",t->u.idseq.id);
+        // printf("Parameter id with value: %s",t->u.idseq.id);
         newParameter(t->u.idseq.id,t->u.idseq.t,PASS_BY_VALUE,currentLLVMFunctions->e);
       }
 
@@ -748,7 +748,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   {
     SymbolEntry *e = lookup(t->u.identifier.id);
     LLVMFunc tempFunc = currentLLVMFunctions;
-    printf("Entry Type of variable %s with nesting %d: %d\n",t->u.identifier.id,e->nestingLevel,e->entryType);
+    // printf("Entry Type of variable %s with nesting %d: %d\n",t->u.identifier.id,e->nestingLevel,e->entryType);
     while(tempFunc->nestingLevel!=e->nestingLevel)
     {
       tempFunc=tempFunc->prev;
@@ -864,15 +864,15 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
           tempDims +=1;
           temp=temp->prev;
         }
-        printf("TempDims: %d",tempDims);
-        printf("CurrentDims: %d",t->u.arrayl.left->u.identifier.t->dimensions);
+        // printf("TempDims: %d",tempDims);
+        // printf("CurrentDims: %d",t->u.arrayl.left->u.identifier.t->dimensions);
         temp = t->u.arrayl.left->u.identifier.t->size_dims;
         while(temp!=NULL && (temp->prev != NULL || (temp->prev==NULL && tempDims==t->u.arrayl.left->u.identifier.t->dimensions-1)))
         {
           nDims newTemp2 = malloc(sizeof(struct number_dims));
           newTemp2->size = temp->size;
           newTemp2->prev = newTemp;
-          printf("Size: %d\n",newTemp2->size );
+          // printf("Size: %d\n",newTemp2->size );
           newTemp=newTemp2;
           temp=temp->prev;
         }
@@ -1297,7 +1297,7 @@ void libraries()
 
 void ast_llvm (ast t)
 {
-  printf("---------LLVM---------\n\n");
+  // printf("---------LLVM---------\n\n");
   mod = LLVMModuleCreateWithName("zds");
   fpm = LLVMCreateFunctionPassManagerForModule(mod);
 
@@ -1330,11 +1330,8 @@ void ast_llvm (ast t)
   char** message = NULL;
   if(LLVMVerifyModule(mod,LLVMReturnStatusAction,message))
   {
-    printf("%s\n",LLVMPrintModuleToString(mod));
-    return;
+    printf("%s\n",*message);
   }
-  // LLVMRunPassManager(fpm,mod);
-  // LLVMFinalizeFunctionPassManager(fpm);
   printf("%s\n",LLVMPrintModuleToString(mod));
   LLVMDisposeModule(mod);
   return;
