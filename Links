@@ -41,8 +41,8 @@ LLVM : Size of array[][12] in mul because temp->size is NULL --------> Done
 Lexer : Escape characters problem  ----------> Done
 LLVM and Semantic : exit checks (returns is users problem) ------> Done
 Do.sh : fix same catalog problem --------> Done
+Do.sh : fix export names ----> Done
 
 LLVM : Variables of previous scope with alloca....
 LLVM : strcat(problem), strcmp(problem)
 LLVM : Komma Segmentation after call with multiple arguments and back2back calls(check llvmifexample) 
-

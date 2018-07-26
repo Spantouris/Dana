@@ -53,13 +53,16 @@ if [ "$file" == "" ] || [ "$iflag" == true ] || [ "$fflag" == true ] ; then
 	exit 0
 fi
 
-parentPath="$(dirname "$file")"
+parentPath=$(dirname "$file")
+fileName=$(basename "$file" | cut -d. -f1)
+
 exportInt="$parentPath"/a.ll
-echo $exportInt
+exportRealInt="$parentPath"/"$fileName".imm
+
 exportOpt="$parentPath"/a.s	
-echo $exportOpt
+exportRealOpt="$parentPath"/"$fileName".asm
+
 exportFinal="$parentPath"/a.out
-echo $exportFinal
 
 if [ "$lflag" == true ] ; then
 	echo "Compiling $file with layout"
@@ -79,5 +82,8 @@ else
 fi
 
 gcc $exportOpt lib.a -no-pie -o $exportFinal
+
+mv $exportInt $exportRealInt
+mv $exportOpt $exportRealOpt
 
 exit 0
