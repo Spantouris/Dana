@@ -18,6 +18,7 @@ def hello
 	readString: 10,s1
 	x := 10
 	writeString: s1
+	writeString: "hello"
 	(*strcpy: "he","ho"
 	x := 10
 	writeString: s1*)

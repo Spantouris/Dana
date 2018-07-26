@@ -28,7 +28,7 @@ LLVMValueRef constant1Int(int n)
 
 char* makeNewName(char* funcName, const char* varName)
 {
-  char * newname = malloc(sizeof(strlen(funcName)+strlen(varName)+2));
+  char * newname = malloc(sizeof(char)*(strlen(funcName)+strlen(varName)+2));
   newname[0]='\0';
   const char * under = "_";
   strcat(newname,funcName);
@@ -1239,6 +1239,25 @@ void libraries()
 	ret = LLVMFunctionType(LLVMVoidType(), params,2,0);
 	LLVMAddFunction(mod,"readString",ret);
 
+  //Strlen
+  ret = LLVMFunctionType(LLVMInt32Type(), &stringPointer, 1,0);
+  LLVMAddFunction(mod,"strlen",ret);
+
+  //Strcmp
+  params[0] = stringPointer;
+  params[1] = stringPointer;
+
+  ret = LLVMFunctionType(LLVMInt32Type(), params, 2,0);
+  LLVMAddFunction(mod,"strcmp",ret);
+
+  //Strcpy -> problem
+  ret = LLVMFunctionType(LLVMVoidType(), params, 2,0);
+  LLVMAddFunction(mod,"strcpy",ret);
+
+  //Strcat -> problem
+  ret = LLVMFunctionType(LLVMVoidType(), params, 2,0);
+  LLVMAddFunction(mod,"strcat",ret);
+
 	//ReadByte
   ret = LLVMFunctionType(LLVMInt8Type(),NULL,0,0);  
   LLVMValueRef readByte = LLVMAddFunction(mod,"readByte",ret);
@@ -1274,25 +1293,6 @@ void libraries()
   LLVMPositionBuilderAtEnd(Builder,block);
   param = LLVMGetFirstParam(shrink);
   LLVMBuildRet(Builder,LLVMBuildTrunc(Builder,param,LLVMInt8Type(),"shrin"));
-
-	//Strlen
-  ret = LLVMFunctionType(LLVMInt32Type(), &stringPointer, 1,0);
-  LLVMAddFunction(mod,"strlen",ret);
-
-	//Strcmp
-  params[0] = stringPointer;
-  params[1] = stringPointer;
-
-  ret = LLVMFunctionType(LLVMInt32Type(), params, 2,0);
-  LLVMAddFunction(mod,"strcmp",ret);
-
-	//Strcpy -> problem
-  ret = LLVMFunctionType(LLVMVoidType(), params, 2,0);
-  LLVMAddFunction(mod,"strcpy",ret);
-
-	//Strcat -> problem
-  ret = LLVMFunctionType(LLVMVoidType(), params, 2,0);
-  LLVMAddFunction(mod,"strcat",ret);
 }
 
 void ast_llvm (ast t)
@@ -1328,7 +1328,7 @@ void ast_llvm (ast t)
   }
 
   char** message = NULL;
-  if(LLVMVerifyModule(mod,LLVMReturnStatusAction,message))
+  if(LLVMVerifyModule(mod,LLVMPrintMessageAction,message))
   {
     printf("%s\n",*message);
   }

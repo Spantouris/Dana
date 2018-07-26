@@ -584,7 +584,17 @@ void parameterMismatch(Type typicalPar, ast realPar, const char* msg)
   {
     if(right->kind!=TYPE_ARRAY)
     {
-      error(msg);
+      if(right->kind==TYPE_IARRAY)
+      {
+        if(!equalType(right->refType,typicalPar->refType))
+        {
+          error(msg);
+        }
+      }
+      else
+      {
+        error(msg);
+      }
     }
     else
     {

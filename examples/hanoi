@@ -8,11 +8,17 @@ def solve
       writeString: " to "
       writeString: target
       writeString: ".\n"
+      skip
 
     if rings >= 1:
-      hanoi: rings-1, source, auxiliary, target
-      move: source, target
-      hanoi: rings-1, auxiliary, target, source
+      #writeInteger : rings
+      #writeString : source
+      #writeString : target
+      #writeString : auxiliary
+      #hanoi: rings-1, source, auxiliary, target
+      #move: source, target
+      #hanoi: rings-1, auxiliary, target, source
+      skip
 
   var numberOfRings is int
 
