@@ -356,6 +356,7 @@ SymbolEntry* libraryReturn(char *s)
     e->nestingLevel = 1;
     e->u.eFunction.isForward = true;
     e->u.eFunction.resultType = typeInteger;
+    e->u.eFunction.firstArgument = NULL;
 
     return e;
   }
@@ -366,6 +367,7 @@ SymbolEntry* libraryReturn(char *s)
     e->nestingLevel = 1;
     e->u.eFunction.isForward = true;
     e->u.eFunction.resultType = typeChar;
+    e->u.eFunction.firstArgument = NULL;
 
     return e;
   }
@@ -376,6 +378,7 @@ SymbolEntry* libraryReturn(char *s)
     e->nestingLevel = 1;
     e->u.eFunction.isForward = true;
     e->u.eFunction.resultType = typeChar;
+    e->u.eFunction.firstArgument = NULL;
 
     return e;
   }

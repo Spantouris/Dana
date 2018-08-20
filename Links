@@ -45,10 +45,12 @@ LLVM and Sem : exit checks (returns is users problem)
 Do.sh : fix same catalog problem
 Do.sh : fix export names
 LLVM and Sem: Fix strings of Hanoi
+AST: Parameter Mismatch -> problem with libraries wrong parameters
 
 Big Problems:
 LLVM : Variables of previous scope with alloca....
-LLVM : Fix bitcast and func call of Hanoi
+LLVM : Fix bitcast(string problem) and func call of Hanoi
+LLVM : Random behaviour with function and procedure calls
 
 No big deal if not completed:
 LLVM : Komma Segmentation after call with multiple arguments and back2back calls(check llvmifexample) 
