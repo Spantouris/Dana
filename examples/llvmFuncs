@@ -3,8 +3,12 @@ def hello
 	var y is int
 	var z is int
 	def kapa is int: w as int,k as int
+		def keepo is int: a as int
+			a := a+2
+			return: a
 		var p is int
 		p := 1
+		p := keepo(3)
 		return: w+k+p
 	x := 3
 	y := 4

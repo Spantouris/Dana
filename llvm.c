@@ -385,6 +385,8 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     int num_param = LLVMCountParams(call);
 
     CallLLVM head = malloc(sizeof(struct callprocLLVM));
+    head->value = NULL;
+    head->next = NULL;
 
     ast_compile(t->u.funccall.fpar,NULL,NULL,NULL,head);
 
@@ -432,7 +434,9 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
 
     int num_param = LLVMCountParams(call);
     CallLLVM head = malloc(sizeof(struct callprocLLVM));
-
+    head->value = NULL;
+    head->next = NULL;
+    
     ast_compile(t->u.proccall.block,NULL,NULL,NULL,head);
     CallLLVM temp = head;
     LLVMValueRef* args = malloc(sizeof(LLVMValueRef)*num_param);
