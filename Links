@@ -53,3 +53,4 @@ LLVM : strcat(problem), strcmp(problem)
 
 Big Problems:
 LLVM : Variables of previous scope with alloca....
+LLVM : Problem with branches and compile of conditions
