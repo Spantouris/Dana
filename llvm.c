@@ -11,9 +11,9 @@
 #include <llvm-c/Analysis.h>
 #include <llvm-c/BitWriter.h>
 
-LLVMValueRef constant32Int(int n)
+LLVMValueRef constant16Int(int n)
 {
-  return LLVMConstInt(LLVMInt32Type(),n,true);
+  return LLVMConstInt(LLVMInt16Type(),n,true);
 }
 
 LLVMValueRef constant8Int(int n)
@@ -151,7 +151,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       LLVMTypeRef retu = NULL;
       if(t->u.def.t==typeInteger)
       {
-        retu = LLVMInt32Type();
+        retu = LLVMInt16Type();
       }
       else if(t->u.def.t == typeChar)
       {
@@ -211,7 +211,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
           {
             if(symbolParam->u.eParameter.type == typeInteger)
             {
-              glo = LLVMBuildArrayAlloca(Builder,funcTemp->value,constant32Int(0),newname);
+              glo = LLVMBuildArrayAlloca(Builder,funcTemp->value,constant16Int(0),newname);
             }
             else if(symbolParam->u.eParameter.type == typeChar)
             {
@@ -287,7 +287,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     LLVMTypeRef retu = NULL;
     if(t->u.decl.t==typeInteger)
     {
-      retu = LLVMInt32Type();
+      retu = LLVMInt16Type();
     }
     else if(t->u.decl.t == typeChar)
     {
@@ -398,7 +398,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {
         if(parameter->u.eParameter.type->refType->refType == typeInteger)
         {
-          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"bitcast");
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt16Type(),0),0),"bitcast");
         }
         else
         {
@@ -409,7 +409,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {        
         if(parameter->u.eParameter.type->refType == typeInteger)
         {
-          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"bitcast");
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt16Type(),0),0),"bitcast");
         }
         else
         {
@@ -446,7 +446,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {
         if(parameter->u.eParameter.type->refType->refType == typeInteger)
         {
-          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"bitcast");
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt16Type(),0),0),"bitcast");
         }
         else
         {
@@ -457,7 +457,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {        
         if(parameter->u.eParameter.type->refType == typeInteger)
         {
-          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt32Type(),0),0),"bitcast");
+          temp->value = LLVMBuildPointerCast(Builder,temp->value,LLVMPointerType(LLVMArrayType(LLVMInt16Type(),0),0),"bitcast");
         }
         else
         {
@@ -487,7 +487,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case NUMBER:
   {
-    return constant32Int(t->u.number.num);
+    return constant16Int(t->u.number.num);
   }
   case CONSTANT:
   {
@@ -521,11 +521,11 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {
         if(byref)
         {
-          newParam->value= LLVMPointerType(LLVMInt32Type(),0);          
+          newParam->value= LLVMPointerType(LLVMInt16Type(),0);          
         }
         else
         {
-          newParam->value= LLVMInt32Type();
+          newParam->value= LLVMInt16Type();
         }        
       }
       else if(t->u.idseq.t == typeChar)
@@ -549,12 +549,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
           newParam->is_array = 1;
           if(t->u.idseq.t->kind == TYPE_IARRAY)
           {
-            newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+            newParam->value = LLVMArrayType(LLVMInt16Type(),t->u.idseq.t->size);
             newParam->value = LLVMPointerType(newParam->value,0);
           }
           else
           {
-            newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+            newParam->value = LLVMArrayType(LLVMInt16Type(),t->u.idseq.t->size);
             newParam->value = LLVMPointerType(newParam->value,0);
           }
         }
@@ -575,7 +575,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeInteger)
         {          
           newParam->is_array = 1;
-          newParam->value = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
+          newParam->value = LLVMArrayType(LLVMInt16Type(),t->u.idseq.t->size);
           newParam->value = LLVMPointerType(newParam->value,0);
         }
         else if(t->u.idseq.t->kind == TYPE_IARRAY && t->u.idseq.t->refType->refType == typeChar)
@@ -634,7 +634,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     // Change Type
     if(t->u.idseq.t == typeInteger)
     {
-      global=  LLVMBuildArrayAlloca(Builder,LLVMInt32Type(),constant32Int(0),newname);
+      global=  LLVMBuildArrayAlloca(Builder,LLVMInt16Type(),constant16Int(0),newname);
     }
     else if(t->u.idseq.t == typeChar)
     {
@@ -646,8 +646,8 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       LLVMValueRef initialize = NULL;
       if(t->u.idseq.t->refType == typeInteger)
       {
-        arrayType = LLVMArrayType(LLVMInt32Type(),t->u.idseq.t->size);
-        initialize = constant32Int(0);
+        arrayType = LLVMArrayType(LLVMInt16Type(),t->u.idseq.t->size);
+        initialize = constant16Int(0);
       }
       else if(t->u.idseq.t->refType == typeChar)
       {
@@ -725,7 +725,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         assignment=0;
       }
       LLVMValueRef* indices = malloc(sizeof(LLVMValueRef)*2);
-      indices[0] = constant32Int(0);
+      indices[0] = constant16Int(0);
       indices[1] = value;
       LLVMValueRef stringElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"string_pointer");
       if(startedAssi == 0)
@@ -766,7 +766,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       }
 
       LLVMValueRef* indices = malloc(sizeof(LLVMValueRef)*2);
-      indices[0] = constant32Int(0);
+      indices[0] = constant16Int(0);
       if(prevArray != NULL)
       {
         LLVMValueRef final = NULL;
@@ -797,7 +797,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         temp = newTemp;
         while(temp2 != NULL)
         {
-          LLVMValueRef mul = LLVMBuildMul(Builder,temp2->value,constant32Int(temp->size),"size");          
+          LLVMValueRef mul = LLVMBuildMul(Builder,temp2->value,constant16Int(temp->size),"size");          
           if(final==NULL)
           {
             final = mul;
@@ -897,7 +897,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case UMIN:
   {    
-    LLVMValueRef left = constant32Int(-1);
+    LLVMValueRef left = constant16Int(-1);
     LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL,NULL);
     return LLVMBuildMul(Builder,left,right,"multtemp");
   }
@@ -1119,11 +1119,11 @@ void libraries()
 	LLVMTypeRef* int8 = malloc(sizeof(LLVMTypeRef));
 	int8[0] = LLVMInt8Type();
 
-	LLVMTypeRef* int32 = malloc(sizeof(LLVMTypeRef));
-	int32[0] = LLVMInt32Type();
+	LLVMTypeRef* int16 = malloc(sizeof(LLVMTypeRef));
+	int16[0] = LLVMInt16Type();
 
 	//WriteInteger
-	LLVMTypeRef ret = LLVMFunctionType(LLVMVoidType(),int32,1,0);
+	LLVMTypeRef ret = LLVMFunctionType(LLVMVoidType(),int16,1,0);
 	LLVMValueRef writeInt = LLVMAddFunction(mod,"writeInteger",ret);
 
 	//WriteChar 
@@ -1131,7 +1131,7 @@ void libraries()
 	LLVMAddFunction(mod,"writeChar",ret);
 
 	//ReadInt
-	ret = LLVMFunctionType(LLVMInt32Type(),NULL,0,0);
+	ret = LLVMFunctionType(LLVMInt16Type(),NULL,0,0);
 	LLVMValueRef readInt = LLVMAddFunction(mod,"readInteger",ret);
 
 	//ReadChar
@@ -1145,20 +1145,20 @@ void libraries()
 
 	//ReadString
 	LLVMTypeRef* params = malloc(sizeof(LLVMTypeRef*)*2);
-	params[0] = LLVMInt32Type();
+	params[0] = LLVMInt16Type();
 	params[1] = stringPointer;
 	ret = LLVMFunctionType(LLVMVoidType(), params,2,0);
 	LLVMAddFunction(mod,"readString",ret);
 
   //Strlen
-  ret = LLVMFunctionType(LLVMInt32Type(), &stringPointer, 1,0);
+  ret = LLVMFunctionType(LLVMInt16Type(), &stringPointer, 1,0);
   LLVMAddFunction(mod,"strlen",ret);
 
   //Strcmp
   params[0] = stringPointer;
   params[1] = stringPointer;
 
-  ret = LLVMFunctionType(LLVMInt32Type(), params, 2,0);
+  ret = LLVMFunctionType(LLVMInt16Type(), params, 2,0);
   LLVMAddFunction(mod,"strcmp",ret);
 
   //Strcpy -> problem
@@ -1183,22 +1183,22 @@ void libraries()
   block = LLVMAppendBasicBlock(writeByte,"entry");
   LLVMPositionBuilderAtEnd(Builder,block);
   LLVMValueRef param = LLVMGetFirstParam(writeByte);
-  LLVMValueRef sendParam = LLVMBuildSExt(Builder,param,LLVMInt32Type(),"extend");
+  LLVMValueRef sendParam = LLVMBuildSExt(Builder,param,LLVMInt16Type(),"extend");
   LLVMValueRef* sendArray = malloc(sizeof(LLVMValueRef));
   sendArray[0] = sendParam;
   LLVMBuildCall(Builder,writeInt,sendArray,1,"");
   LLVMBuildRetVoid(Builder);
 
   //Extend
-  ret = LLVMFunctionType(LLVMInt32Type(),int8,1,0);
+  ret = LLVMFunctionType(LLVMInt16Type(),int8,1,0);
   LLVMValueRef extend = LLVMAddFunction(mod,"extend",ret);
   block = LLVMAppendBasicBlock(extend,"entry");
   LLVMPositionBuilderAtEnd(Builder,block);
   param = LLVMGetFirstParam(extend);
-  LLVMBuildRet(Builder,LLVMBuildSExt(Builder,param,LLVMInt32Type(),"exten"));
+  LLVMBuildRet(Builder,LLVMBuildSExt(Builder,param,LLVMInt16Type(),"exten"));
 
 	//Shrink
-  ret = LLVMFunctionType(LLVMInt8Type(),int32,1,0);
+  ret = LLVMFunctionType(LLVMInt8Type(),int16,1,0);
   LLVMValueRef shrink = LLVMAddFunction(mod,"shrink",ret);
   block = LLVMAppendBasicBlock(shrink,"entry");
   LLVMPositionBuilderAtEnd(Builder,block);

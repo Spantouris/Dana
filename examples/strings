@@ -4,17 +4,26 @@ def test
 
 	y := readInteger()
 	readString : 10,z
-	writeString : z
-
-	#writeInteger: y
-	#y := 6
-	if 5=5 or y=5:
+	#writeString : z
+	if y=6 and y<>5:
 		writeInteger: 5		
 		writeString: "\n"
 	else:
 		writeInteger: 10
 		writeString: "\n"
+	y := readInteger()
+
+	#writeInteger: y
+	writeString: "\n"
+
+	#y := 6
+	if y=6 and y<>5:
+		writeInteger: 20	
+		writeString: "\n"
+	else:
+		writeInteger: 30
+		writeString: "\n"
 	
-	strcpy : x,z
+	#strcpy : x,z
 
 	writeString: "john"
