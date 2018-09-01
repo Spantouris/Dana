@@ -631,6 +631,10 @@ void parameterMismatch(Type typicalPar, ast realPar, const char* msg)
 void returnMismatch(Type funcReturn, ast retValue, const char* msg)
 {
   Type right = getType(retValue);
+  if(right == typeBoolean && funcReturn == typeChar)
+  {
+    return;
+  }
   if (!equalType(funcReturn, right))
   {
     error(msg);

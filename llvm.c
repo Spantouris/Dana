@@ -993,9 +993,14 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       {
         LLVMBuildCondBr(Builder,cond,BB1,elseBlock);
         LLVMPositionBuilderAtEnd(Builder,BB1);
-        ast_compile(t->u.elif.block,NULL,NULL,NULL,NULL);
-        LLVMBuildBr(Builder,afterBlock);
       }
+      else
+      {
+        LLVMBuildCondBr(Builder,cond,BB1,afterBlock);
+        LLVMPositionBuilderAtEnd(Builder,BB1);
+      }
+      ast_compile(t->u.elif.block,NULL,NULL,NULL,NULL);
+      LLVMBuildBr(Builder,afterBlock);
     }
     return NULL;    
   }
