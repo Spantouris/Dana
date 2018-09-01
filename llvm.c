@@ -845,7 +845,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL,NULL);
     LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL,NULL);
-    return LLVMBuildUDiv(Builder,left,right,"divtemp");
+    return LLVMBuildSDiv(Builder,left,right,"divtemp");
   }
   case MULT:
   {
@@ -857,7 +857,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL,NULL);
     LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL,NULL);
-    return LLVMBuildURem(Builder,left,right,"modtemp");
+    return LLVMBuildSRem(Builder,left,right,"modtemp");
   }
   case EQ:
   {
@@ -869,25 +869,25 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL,NULL);
     LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntULT, left,right, "condtemp");
+    return LLVMBuildICmp (Builder,LLVMIntSLT, left,right, "condtemp");
   }
   case GT:
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL,NULL);
     LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntUGT, left,right, "condtemp");
+    return LLVMBuildICmp (Builder,LLVMIntSGT, left,right, "condtemp");
   }
   case GE:
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL,NULL);
     LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntUGE, left,right, "condtemp");
+    return LLVMBuildICmp (Builder,LLVMIntSGE, left,right, "condtemp");
   }
   case LE:
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL,NULL);
     LLVMValueRef right = ast_compile(t->u.block.right,NULL,NULL,NULL,NULL);
-    return LLVMBuildICmp (Builder,LLVMIntULE, left,right, "condtemp");
+    return LLVMBuildICmp (Builder,LLVMIntSLE, left,right, "condtemp");
   }
   case NE:
   {

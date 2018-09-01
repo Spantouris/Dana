@@ -3,9 +3,9 @@ def test
 	var y is int
 
 	y := readInteger()
-	readString : 10,z
+	#readString : 10,z
 	#writeString : z
-	if y=6 and y<>5:
+	if y>=-6 and y<>5:
 		writeInteger: 5		
 		writeString: "\n"
 	else:
