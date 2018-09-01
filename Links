@@ -50,7 +50,11 @@ LLVM : Fix bitcast(string problem) and func call of Hanoi
 LLVM : Random behaviour with function and procedure calls
 LLVM : Komma Segmentation after call with multiple arguments and back2back calls(check llvmifexample) 
 LLVM : strcat(problem), strcmp(problem)
+LLVM : Problem with branches and compile of conditions
+LLVM : signed comparisons
 
 Big Problems:
 LLVM : Variables of previous scope with alloca....
-LLVM : Problem with branches and compile of conditions
+
+Not doing: 
+LLVM : fix readString....
