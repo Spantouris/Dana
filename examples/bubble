@@ -36,12 +36,10 @@ def main
 	var x is int [16]
 	seed := 65
 	i := 0
-	loop:
-		if i < 16:
-			seed := (seed * 137 + 220 + i) % 101
-			x[i] := seed
-			i := i+1
-		else:  break
-	writeArray: "Initial array: ", 16, x
-	bsort: 16,x
-	writeArray: "Sorted array: ", 16, x
+	x[0] := 5
+	x[1] := 7	
+	x[2] := 1
+	x[3] := 2
+	writeArray: "Initial array: ", 4, x
+	bsort: 4,x
+	writeArray: "Sorted array: ", 4, x

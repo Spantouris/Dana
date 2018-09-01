@@ -532,10 +532,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   }
   case CONSTANT:
   {
-    if(t->u.constant.t == typeBoolean)
-    {
-      return constant1Int(t->u.constant.ch);
-    }
+    // if(t->u.constant.t == typeBoolean)
+    // {
+    //   return constant1Int(t->u.constant.ch);
+    // }
     return constant8Int(t->u.constant.ch);
   }
   case VAR:
@@ -744,8 +744,8 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
           param = LLVMGetNextParam(param);
         }
         getVariable = param;
-      // }
     }
+    // printf("%s ass: %d func: %d\n",t->u.identifier.id, assignment,isfunc);
     if(assignment || isfunc)
     {
       return getVariable;
@@ -779,7 +779,10 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     {      
       // printf("assignment: %d\n",assignment);
       assignment = 0;
+      int prevFunc = isfunc;
+      isfunc = 0;
       LLVMValueRef value = ast_compile(t->u.arrayl.right,NULL,NULL,NULL,NULL);
+      isfunc = prevFunc;
       if(t->u.arrayl.left != NULL && t->u.arrayl.left->k != ID)
       {
         loRefs newNext = malloc(sizeof(struct listOfRefs));
@@ -798,6 +801,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
         newNext->prev=prevArray;
         prevArray=newNext;      
       }
+
 
       assignment = 1;
       LLVMValueRef variable = ast_compile(t->u.arrayl.left,NULL,NULL,NULL,NULL);
@@ -854,7 +858,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       }
       indices[1] = value;
       LLVMValueRef arrayElem = LLVMBuildInBoundsGEP(Builder,variable,indices,2,"pointer_array");
-      if(startedAssi == 0)
+      if(startedAssi == 0 && !isfunc)
       {
         return LLVMBuildLoad(Builder,arrayElem,"tempLoad");
       }
@@ -949,6 +953,11 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case IF:
   {
     LLVMValueRef cond = ast_compile(t->u.uif.cond,NULL,NULL,NULL,NULL);
+    if(LLVMTypeOf(cond) == LLVMInt16Type())
+      cond = LLVMBuildICmp(Builder,LLVMIntNE,cond, constant16Int(0),"cond");
+    else if(LLVMTypeOf(cond) == LLVMInt8Type())
+      cond = LLVMBuildICmp(Builder,LLVMIntNE,cond, constant8Int(0),"cond");
+
     LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"ifcond");  
     if(t->u.uif.elseif != NULL)
     {
@@ -1025,6 +1034,11 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case ELIF:
   {
     LLVMValueRef cond = ast_compile(t->u.elif.cond,NULL,NULL,NULL,NULL);
+    if(LLVMTypeOf(cond) == LLVMInt16Type())
+      cond = LLVMBuildICmp(Builder,LLVMIntNE,cond, constant16Int(0),"cond");
+    else if(LLVMTypeOf(cond) == LLVMInt8Type())
+      cond = LLVMBuildICmp(Builder,LLVMIntNE,cond, constant8Int(0),"cond");
+
     LLVMBasicBlockRef BB1 = LLVMAppendBasicBlock(func,"elifcond");    
     if(t->u.elif.next != NULL)
     {
@@ -1075,7 +1089,6 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     ast_compile(t->u.loop.block,NULL,NULL,NULL,NULL);
     currentLLVMLoops = currentLLVMLoops->next;
     free(temp);
-
     LLVMBuildBr(Builder,BB1);
     LLVMPositionBuilderAtEnd(Builder,BB2); 
     return NULL;
@@ -1294,11 +1307,11 @@ void ast_llvm (ast t)
     free(temp);
   }
 
-  char** message = NULL;
-  if(LLVMVerifyModule(mod,LLVMPrintMessageAction,message))
-  {
-    printf("%s\n",*message);
-  }
+  // char** message = NULL;
+  // if(LLVMVerifyModule(mod,LLVMPrintMessageAction,message))
+  // {
+  //   printf("%s\n",*message);
+  // }
   printf("%s\n",LLVMPrintModuleToString(mod));
   LLVMDisposeModule(mod);
   return;

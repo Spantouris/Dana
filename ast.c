@@ -664,6 +664,11 @@ Type checkMismatch(ast l, ast r, int isCond, const char* msg )
     if (isCond==1) return typeBoolean;
     else  return typeChar;
   }
+  else if(equalType(right ,typeBoolean) && equalType(left,typeChar))
+  {
+    if (isCond==1) return typeBoolean;
+    else  return typeChar;
+  }
   else
   {
     error(msg);
@@ -1299,6 +1304,10 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
     ast_sem(t->u.block.left,NULL,NULL);
     Type left = getType(t->u.block.left);
     if (equalType(left, typeBoolean))
+    {
+      t->u.block.t = typeBoolean;
+    }
+    else if (equalType(left, typeChar))
     {
       t->u.block.t = typeBoolean;
     }
