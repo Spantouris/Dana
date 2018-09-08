@@ -622,6 +622,10 @@ void parameterMismatch(Type typicalPar, ast realPar, const char* msg)
       }
     }    
   }
+  else if(equalType(typicalPar, typeChar) && equalType(right,typeBoolean))
+  {
+    return;
+  }
   else if (!equalType(typicalPar, right))
   {
     error(msg);
@@ -682,6 +686,18 @@ Type logicalMismatch(ast l, ast r, const char* msg )
   left = getType(l);
   right = getType(r);
   if (equalType(left, typeChar) && equalType(right, typeChar))
+  {
+    return typeBoolean;
+  }
+  else if(equalType(left, typeBoolean) && equalType(right, typeChar))
+  {
+    return typeBoolean;
+  }
+  else if(equalType(left, typeChar) && equalType(right, typeBoolean))
+  {
+    return typeBoolean;
+  }
+  else if(equalType(left, typeBoolean) && equalType(right, typeBoolean))
   {
     return typeBoolean;
   }
@@ -1290,6 +1306,10 @@ void ast_sem(ast t,SymbolEntry* currentParameter, SymbolEntry* lastParameter)
     ast_sem(t->u.block.left,NULL,NULL);
     Type left = getType(t->u.block.left);
     if (equalType(left, typeChar))
+    {
+      t->u.block.t = typeBoolean;
+    }
+    else if(equalType(left,typeBoolean))
     {
       t->u.block.t = typeBoolean;
     }

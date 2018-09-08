@@ -692,7 +692,7 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     else
     {
       LLVMTypeRef arrayType = NULL;
-      LLVMValueRef initialize = NULL;
+      // LLVMValueRef initialize = NULL;
       if(t->u.idseq.t->refType == typeInteger)
       {
         arrayType = LLVMArrayType(LLVMInt16Type(),t->u.idseq.t->size);
@@ -1172,12 +1172,18 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
   case LNOT:
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL,NULL);
-    return LLVMBuildNot(Builder, left, "lnottemp");
+    LLVMValueRef right = constant8Int(1);
+    return LLVMBuildXor(Builder, left, right, "lnottemp");
   }
   case NOT:
   {
     LLVMValueRef left = ast_compile(t->u.block.left,NULL,NULL,NULL,NULL);
-    return LLVMBuildNot(Builder, left, "nottemp");
+    LLVMValueRef right = NULL;
+    if(LLVMTypeOf(left) == LLVMInt8Type())
+      right = constant8Int(1);
+    else if(LLVMTypeOf(left) == LLVMInt1Type())
+      right = constant1Int(1);
+    return LLVMBuildXor(Builder, left, right, "nottemp");
   }  
   case ARRAY:
   {

@@ -11,39 +11,17 @@ def main
 		var j is int
 		j:=0
 		loop :
-			writeString: "Mpika"
 			changed := false
-			j:=0
 			i := 0
 			loop :
-				#writeInteger: i
 				if i < n-1:
 					if x[i] > x[i+1]:
-						writeInteger: x[i]
-						writeChar: '_'						writeInteger: x[i+1]
 						swap: x[i], x[i+1]
-						writeString: "swap\n"
-						writeInteger: x[i]
-						writeChar: '_'
-						writeInteger: x[i+1]
-						writeChar: '\n'
 						changed := true
-						j:=15
 					i := i+1
-					writeString: "epanalipsi: "
-					writeInteger: i
-					writeChar: '\n'
-				else: 
-					writeString: "YPO"
-					changed := false
-					break
-			writeByte: changed
-			writeString:"telos protou\n"
-			if j<10: 
-				writeString: "Eksw\n"
-				break
-			writeString:"etoimos gia 2o\n"
-	
+				else: break
+			if not changed: break	
+
 	def writeArray: msg as byte [], n as int, x as int []
 		var i is int
 		writeString: msg
@@ -56,24 +34,17 @@ def main
 			else:  break
 		writeString: "\n"
 
-
 	var seed i is int
 	var x is int [16]
 	seed := 65
 	i := 0
 	loop:
 		if i < 16:
-			seed := seed - 1
+			seed := (seed * 137 + 220 + i) % 101
 			x[i] := seed
-			writeInteger: x[i]
-			writeChar: '\n'
 			i := i+1
 		else:  break
 		
-	#x[0] := 7
-	#x[1] := 5	
-	#x[2] := 1
-	#x[3] := 2
 	writeArray: "Initial array: ", 16, x
 	bsort: 16,x
 	writeArray: "Sorted array: ", 16, x

@@ -1,0 +1,15 @@
+def hello
+	var z k y m is byte
+	var l is int
+	y := false
+	z := true
+	k := z | y
+	m := !y
+	writeByte: k
+	writeByte: z
+	writeByte: y
+	writeByte: y | z
+	if not k:
+		writeString: "Trueeeee"
+	else: 
+		writeString: "Falseeee"
