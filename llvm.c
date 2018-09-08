@@ -213,11 +213,14 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
           {
             if(symbolParam->u.eParameter.type == typeInteger)
             {
-              glo = LLVMBuildArrayAlloca(Builder,funcTemp->value,constant16Int(0),newname);
+              // glo = LLVMBuildArrayAlloca(Builder,funcTemp->value,constant16Int(0),newname);
+              glo = LLVMBuildAlloca(Builder,funcTemp->value,newname);
+
             }
             else if(symbolParam->u.eParameter.type == typeChar)
             {
-              glo = LLVMBuildArrayAlloca(Builder,funcTemp->value,constant8Int(0),newname);
+              // glo = LLVMBuildArrayAlloca(Builder,funcTemp->value,constant8Int(0),newname);
+              glo = LLVMBuildAlloca(Builder,funcTemp->value,newname);
             }
             LLVMBuildStore(Builder,param,glo);                      
             AlloLLVM newVar = malloc(sizeof(struct allocaLLVM));
@@ -244,9 +247,12 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       LLVMValueRef prevReturnVariable = return_variable;
       char* newname = makeNewName(currentLLVMFunctions->name,"return_variable");
       if(t->u.def.t == typeInteger)
-        return_variable = LLVMBuildArrayAlloca(Builder,LLVMInt16Type(),constant16Int(0),newname);
+        // return_variable = LLVMBuildArrayAlloca(Builder,LLVMInt16Type(),constant16Int(0),newname);
+        return_variable = LLVMBuildAlloca(Builder,LLVMInt16Type(),newname);
+
       else if(t->u.def.t == typeChar)
-        return_variable = LLVMBuildArrayAlloca(Builder,LLVMInt8Type(),constant8Int(0),newname);
+        // return_variable = LLVMBuildArrayAlloca(Builder,LLVMInt8Type(),constant8Int(0),newname);
+        return_variable = LLVMBuildAlloca(Builder,LLVMInt8Type(),newname);
 
       LLVMBasicBlockRef prevReturnBlock = returnBlock;
       returnBlock = LLVMAppendBasicBlock(func,"returnBlock");
@@ -675,11 +681,13 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
     // Change Type
     if(t->u.idseq.t == typeInteger)
     {
-      global=  LLVMBuildArrayAlloca(Builder,LLVMInt16Type(),constant16Int(0),newname);
+      // global=  LLVMBuildArrayAlloca(Builder,LLVMInt16Type(),constant16Int(0),newname);
+      global=  LLVMBuildAlloca(Builder,LLVMInt16Type(),newname);
     }
     else if(t->u.idseq.t == typeChar)
     {
-      global=  LLVMBuildArrayAlloca(Builder,LLVMInt8Type(),constant8Int(0),newname);
+      // global=  LLVMBuildArrayAlloca(Builder,LLVMInt8Type(),constant8Int(0),newname);
+      global=  LLVMBuildAlloca(Builder,LLVMInt8Type(),newname);
     }
     else
     {
@@ -688,18 +696,18 @@ LLVMValueRef ast_compile(ast t, LLVMBasicBlockRef afterBlock, LLVMBasicBlockRef 
       if(t->u.idseq.t->refType == typeInteger)
       {
         arrayType = LLVMArrayType(LLVMInt16Type(),t->u.idseq.t->size);
-        initialize = constant16Int(0);
+        // initialize = constant16Int(0);
       }
       else if(t->u.idseq.t->refType == typeChar)
       {
         arrayType = LLVMArrayType(LLVMInt8Type(),t->u.idseq.t->size);
-        initialize = constant8Int(0);
+        // initialize = constant8Int(0);
       }
       else
       {
         error("Internal error llvm.c idseq");
       }      
-      global= LLVMBuildArrayAlloca(Builder,arrayType,initialize,newname);
+      global= LLVMBuildAlloca(Builder,arrayType,newname);
     }
 
     AlloLLVM newAllo = malloc(sizeof(struct allocaLLVM));

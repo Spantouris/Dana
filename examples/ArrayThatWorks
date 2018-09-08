@@ -1,0 +1,38 @@
+def hello
+	var i is int
+	var x is int[10]
+	
+
+	def writeArray: msg as byte [], n as int, x as int []
+		var i is int
+		writeString: msg
+		i := 0
+		loop:
+			if i < n:
+				if i > 0: writeString: ", "
+				writeInteger: x[i]
+				i := i+1
+			else:  break
+		writeString: "\n"
+	i := 0
+		loop:
+			if i < 5:
+				x[i]:=i
+				i:=i+1
+			else:
+				break
+	i:=101
+	writeInteger:i
+	writeChar:'\n'
+	writeInteger:x[0]
+	writeChar:'\n'
+	writeInteger:x[1]
+	writeChar:'\n'
+	writeInteger:x[2]
+	writeChar:'\n'
+	writeInteger:x[3]
+	writeChar:'\n'
+	writeInteger:x[4]
+	writeChar:'\n'
+
+	writeArray:"eppp",5,x

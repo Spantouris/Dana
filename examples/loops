@@ -1,7 +1,23 @@
 def hello
-  var p z it is int
-  loop a1:
-    p := 10/2
-    z := 30/5
-    break
-  it := 20
+  var j i is int
+  var changed is byte
+  j:=0
+  changed:=true
+  loop :
+  	i:=0
+  	loop:
+  		if i < 10:
+  			writeInteger:i
+  			writeChar:','
+  			i:=i+1
+  		else:
+  			j:=j+1
+  			writeChar:'\n'
+  			i:=0
+  			break
+  	if j>9:		
+    	break
+   changed:= not changed
+   if not changed:
+    	writeString: "kapa"
+  writeString: "END\n"

@@ -1,0 +1,43 @@
+def hello
+	var i is int
+	var kapa is int
+	var y is byte
+	var pi is int
+	var x is int[100]
+	i := 0
+	(*loop:
+		if i < 6:
+			x[i] := i
+			writeInteger: x[i]
+			writeChar: '\n'
+			i := i+1
+		else:  break
+		*)
+	x[0] := 10
+	x[1] := 11
+	x[2] := 12
+	x[3] := 13
+	x[4] := 14
+	x[5] := 15
+	x[6] := 16
+
+	i:=77
+	kapa:=99
+	#y:='a'
+	pi:=88
+	writeInteger: i
+	writeInteger: kapa
+	#writeChar :y
+	#writeByte :y
+	writeChar: '\n'
+
+	writeInteger: x[0]
+	writeChar: '\n'
+	writeInteger: x[1]
+	writeChar: '\n'
+	writeInteger: x[2]
+	writeChar: '\n'
+	writeInteger: x[3]
+	writeInteger: x[4]
+
+	writeChar: '\n'
