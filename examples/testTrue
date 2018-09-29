@@ -1,7 +1,0 @@
-def hello
-	def ttt is byte
-		return: true
-	if ttt():
-		writeString : "hello"
-	else:
-		writeString : "hello2"

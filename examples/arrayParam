@@ -1,8 +1,0 @@
-def hello
-	def hello3: w as int[]
-		def hello2
-			var z is int[5]
-			z[5] := 3
-			w[1] :=12
-		skip
-	skip

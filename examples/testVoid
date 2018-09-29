@@ -1,9 +1,0 @@
-def hello
-	def prime: n as int
-		var i is int
-
-		if n < 0:
-			exit
-		
-	prime : 5
-	writeChar: '1'
